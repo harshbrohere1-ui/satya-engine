@@ -3,3 +3,4 @@ build/
 out/
 public/vo/
 episodes/
+node_modules
