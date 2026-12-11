@@ -92,3 +92,31 @@ export const CLERK = {
     seed: 61,
   },
 } satisfies CharacterSpec;
+
+export const BUNTY = {
+  height: 1.66,
+  build: { torso: "block", torsoWidth: 0.98 },
+  look: {
+    skin: SKIN.medium,
+    outfit: "shirt",
+    colors: { top: "#e8b030", inner: "#e8b030", bottom: "#3c5280", shoes: "#e8e4dc", accent: "#3a2a22" },
+    hair: "curly",
+    hairColor: HAIR.black,
+    face: { nose: "button", blush: 0.3, brow: 1.1, eyeColor: "#2a1d1a" },
+    seed: 101,
+  },
+} satisfies CharacterSpec;
+
+export const MUNNI = {
+  height: 1.16,
+  build: { headScale: 1.32, torso: "barrel", torsoWidth: 1.0, armLength: 0.82, limb: 0.95 },
+  look: {
+    skin: SKIN.medium,
+    outfit: "apron",
+    colors: { top: "#e86a9a", inner: "#ffd0e0", bottom: "#e86a9a", shoes: "#c8302a", accent: "#ffffff" },
+    hair: "bob",
+    hairColor: HAIR.black,
+    face: { nose: "button", blush: 0.5, lash: true, eyeColor: "#2a1d1a" },
+    seed: 111,
+  },
+} satisfies CharacterSpec;

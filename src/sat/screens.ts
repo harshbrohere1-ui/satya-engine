@@ -2,7 +2,7 @@
 import * as THREE from "three";
 import { canvasTex } from "../inkbeat/core/kit";
 
-export type ScreenKind = "call" | "otp" | "fraud" | "balance" | "rule" | "leak" | "sms" | "allow" | "credit" | "fee" | "threat" | "stop" | "deleted" | "notify" | "home" | "photo";
+export type ScreenKind = "upi" | "chat" | "listing" | "call" | "otp" | "fraud" | "balance" | "rule" | "leak" | "sms" | "allow" | "credit" | "fee" | "threat" | "stop" | "deleted" | "notify" | "home" | "photo";
 export const F = (w: number, px: number) => `${w} ${px}px Poppins, Deva, sans-serif`;
 const W = 540;
 const H = 1100;
@@ -83,6 +83,77 @@ const button = (g: CanvasRenderingContext2D, x: number, y: number, w: number, h:
 };
 
 const draw: Record<ScreenKind, (g: CanvasRenderingContext2D, s: number) => void> = {
+  upi: (g, s) => {
+    g.fillStyle = "#f2f4f8";
+    g.fillRect(0, 0, W, H);
+    status(g, false);
+    text(g, "UPI · भुगतान अनुरोध", W / 2, 110, 32, "#1a1a22");
+    g.fillStyle = "#ffffff";
+    rr(g, 30, 160, W - 60, 300, 26);
+    g.fill();
+    text(g, "ख़रीदार (अज्ञात)", W / 2, 210, 30, "#5a5f70", 700);
+    text(g, "₹8,000", W / 2, 300, 90, "#1a1a22");
+    g.fillStyle = "#1a73e8";
+    rr(g, 150, 370, 240, 70, 35);
+    g.fill();
+    text(g, "PAY", W / 2, 406, 44, "#ffffff");
+    if (s >= 2) {
+      g.strokeStyle = "#e8262e";
+      g.lineWidth = 10;
+      g.beginPath();
+      g.ellipse(W / 2, 405, 160, 62, 0, 0, Math.PI * 2);
+      g.stroke();
+      text(g, "PAY = पैसे जाएँगे!", W / 2, 520, 44, "#e8262e");
+      text(g, "RECEIVE नहीं ✗", W / 2, 590, 44, "#e8262e");
+    } else {
+      text(g, "UPI PIN डालिए", W / 2, 520, 36, "#1a1a22");
+      for (let i = 0; i < 4; i++) {
+        g.fillStyle = i < (s === 1 ? 3 : 0) ? "#1a1a22" : "#c8ccd4";
+        g.beginPath();
+        g.arc(W / 2 - 105 + i * 70, 590, 18, 0, Math.PI * 2);
+        g.fill();
+      }
+    }
+    if (s === 3) {
+      g.fillStyle = "#e8262e";
+      rr(g, 40, 660, W - 80, 160, 26);
+      g.fill();
+      text(g, "PIN डाला =", W / 2, 710, 44, "#ffffff");
+      text(g, "पैसा गया ✗", W / 2, 775, 50, "#ffffff");
+      return;
+    }
+    const keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "✓"];
+    keys.forEach((k, i) => {
+      const x = 90 + (i % 3) * 180;
+      const y = 700 + Math.floor(i / 3) * 95;
+      if (k) text(g, k, x, y, 50, "#1a1a22", 700);
+    });
+  },
+  chat: (g) => {
+    g.fillStyle = "#e8ddd0";
+    g.fillRect(0, 0, W, H);
+    g.fillStyle = "#1a7a5a";
+    g.fillRect(0, 0, W, 170);
+    status(g, true);
+    text(g, "ख़रीदार", W / 2, 120, 38, "#ffffff");
+    bubble(g, 220, 170, [["फ़ोन पसंद है 👍".replace(" 👍", ""), 36, "#1a1a22"], ["अभी पेमेंट भेजता हूँ", 36, "#1a1a22"]], "#ffffff");
+    bubble(g, 420, 110, [["रिक्वेस्ट चेक करो", 34, "#1a1a22"]], "#ffffff");
+  },
+  listing: (g) => {
+    g.fillStyle = "#f2f4f8";
+    g.fillRect(0, 0, W, H);
+    status(g, false);
+    text(g, "बेचो · SELL", W / 2, 110, 34, "#1a1a22");
+    g.fillStyle = "#2a2d35";
+    rr(g, 170, 170, 200, 360, 26);
+    g.fill();
+    g.fillStyle = "#3a6ad0";
+    rr(g, 185, 190, 170, 320, 18);
+    g.fill();
+    text(g, "पुराना फ़ोन", W / 2, 600, 50, "#1a1a22");
+    text(g, "₹8,000", W / 2, 680, 70, "#1a8a3a");
+    text(g, "विज्ञापन LIVE ✓", W / 2, 770, 36, "#1a73e8");
+  },
   call: (g, s) => {
     g.fillStyle = s === 2 ? "#3a1414" : "#14223a";
     g.fillRect(0, 0, W, H);
