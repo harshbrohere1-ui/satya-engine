@@ -151,7 +151,7 @@ export const Bed: React.FC<{ p: V3; empty?: boolean }> = ({ p, empty }) => (
 );
 
 /** billing counter: counter along x at z=0 (customer side +z), clerk behind */
-export const Counter: React.FC<{ bill?: boolean }> = ({ bill = true }) => (
+export const Counter: React.FC<{ bill?: boolean; billText?: string }> = ({ bill = true, billText = "₹5,000 जमा करें" }) => (
   <group>
     <Room w={6} d={5} wall="#e4dccb" wall2="#d4ccb8" floor="#c8d4d8" />
     <M g={boxG(3.6, 1.05, 0.6)} c="#7a8aa0" tex="planks" p={[0, 0.525, 0]} />
@@ -160,7 +160,7 @@ export const Counter: React.FC<{ bill?: boolean }> = ({ bill = true }) => (
     {[-1.75, -0.6, 0.6, 1.75].map((x) => <M key={x} g={boxG(0.04, 0.9, 0.04)} c="#aab4c0" tex="metal" p={[x, 1.55, -0.2]} />)}
     <M g={boxG(3.6, 0.04, 0.04)} c="#aab4c0" tex="metal" p={[0, 2.02, -0.2]} />
     <Label text="BILLING · बिल जमा करें" p={[0, 2.35, -0.2]} w={2.4} h={0.34} fg="#ffffff" bg="#c8302a" font={0.6} />
-    {bill ? <Label text="₹5,000 जमा करें" p={[0.1, 1.103, 0.12]} r={[-PI / 2, 0, 0.1]} w={0.3} h={0.21} fg="#c8302a" bg="#fbf7ee" font={0.32} /> : null}
+    {bill ? <Label text={billText} p={[0.1, 1.103, 0.12]} r={[-PI / 2, 0, 0.1]} w={0.3} h={0.21} fg="#c8302a" bg="#fbf7ee" font={0.32} /> : null}
     {/* files, a stamp, a computer behind */}
     {[0, 1, 2, 3].map((i) => <M key={i} g={boxG(0.3, 0.04, 0.22)} c={["#d6a137", "#7ab0c8", "#c46a78", "#7c9868"][i]} tex="fabric" p={[-1.2, 1.12 + i * 0.045, -0.05]} />)}
     <M g={boxG(0.45, 0.32, 0.05)} c="#2a2d35" tex="metal" p={[0.9, 1.35, -0.25]} />
@@ -227,5 +227,35 @@ export const CyberCell: React.FC<{ t: number }> = ({ t }) => (
     <Label text="1930" p={[2.2, 1.6, -2.43]} w={0.8} h={0.35} fg="#ffffff" bg="#c8302a" font={0.7} />
     <M g={torG(0.16, 0.02)} c="#c99f4b" p={[1.5, 2.2, -2.42]} />
     <mesh geometry={boxG(1.2, 0.05, 0.15)} material={coreMat("#fff4dc", 1)} position={[0, 2.86, -1.0]} />
+  </group>
+);
+
+/** a glass savings jar with a label; `fill` 0..1 = notes inside */
+export const Jar: React.FC<{ p: V3; fill?: number; label?: string; s?: number }> = ({ p, fill = 0, label = "बचत", s = 1 }) => (
+  <group position={p} scale={s}>
+    <M g={cylG(0.12, 0.12, 0.3, 24)} c="#cfe8f0" op={0.45} p={[0, 0.15, 0]} />
+    <M g={cylG(0.09, 0.09, 0.05, 24)} c="#c99f4b" tex="metal" p={[0, 0.325, 0]} />
+    {fill > 0 ? <M g={cylG(0.11, 0.11, 0.28 * fill, 20)} c="#b9a3bd" tex="fabric" p={[0, 0.005 + 0.14 * fill, 0]} /> : null}
+    <Label text={label} p={[0, 0.15, 0.123]} w={0.2} h={0.08} fg="#1a1a22" bg="#f4ead6" font={0.55} />
+  </group>
+);
+
+export const Bag: React.FC<{ p: V3; c: string; yaw?: number; text?: string }> = ({ p, c, yaw = 0, text }) => (
+  <group position={p} rotation={[0, yaw, 0]}>
+    <M g={boxG(0.3, 0.34, 0.12)} c={c} tex="paper" p={[0, 0.17, 0]} />
+    <M g={torG(0.07, 0.008, Math.PI)} c="#2a2a2a" p={[0, 0.34, 0]} />
+    {text ? <Label text={text} p={[0, 0.17, 0.061]} w={0.24} h={0.1} fg="#ffffff" bg="none" font={0.7} /> : null}
+  </group>
+);
+
+export const Plates: React.FC<{ p: V3 }> = ({ p }) => (
+  <group position={p}>
+    {[[-0.25, 0], [0.25, 0.05], [0, -0.2]].map(([x, z], i) => (
+      <group key={i} position={[x, 0, z]}>
+        <M g={cylG(0.13, 0.11, 0.02, 24)} c="#e8e4dc" tex="metal" p={[0, 0.01, 0]} />
+        <M g={sphG(0.07, 14)} c={["#e8a030", "#c8452e", "#f0d070"][i]} p={[0, 0.03, 0]} s={[1, 0.4, 1]} />
+      </group>
+    ))}
+    <M g={cylG(0.035, 0.03, 0.12, 14)} c="#c8ccd4" tex="metal" p={[0.4, 0.06, -0.1]} />
   </group>
 );

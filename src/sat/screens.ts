@@ -2,7 +2,7 @@
 import * as THREE from "three";
 import { canvasTex } from "../inkbeat/core/kit";
 
-export type ScreenKind = "leak" | "sms" | "allow" | "credit" | "fee" | "threat" | "stop" | "deleted" | "notify" | "home" | "photo";
+export type ScreenKind = "balance" | "rule" | "leak" | "sms" | "allow" | "credit" | "fee" | "threat" | "stop" | "deleted" | "notify" | "home" | "photo";
 export const F = (w: number, px: number) => `${w} ${px}px Poppins, Deva, sans-serif`;
 const W = 540;
 const H = 1100;
@@ -83,6 +83,34 @@ const button = (g: CanvasRenderingContext2D, x: number, y: number, w: number, h:
 };
 
 const draw: Record<ScreenKind, (g: CanvasRenderingContext2D, s: number) => void> = {
+  balance: (g, s) => {
+    g.fillStyle = "#f2f4f8";
+    g.fillRect(0, 0, W, H);
+    status(g, false);
+    text(g, "BANK · बैलेंस", W / 2, 110, 34, "#1a1a22");
+    if (s === 2) {
+      bubble(g, 170, 290, [["सैलरी आई", 34, "#1a1a22"], ["₹35,000", 72, "#1a8a3a"], ["CREDITED ✓", 36, "#1a8a3a"]], "#ffffff");
+      return;
+    }
+    g.fillStyle = "#ffffff";
+    rr(g, 40, 200, W - 80, 340, 30);
+    g.fill();
+    text(g, "उपलब्ध बैलेंस", W / 2, 260, 34, "#5a5f70");
+    text(g, s === 1 ? "₹0" : "₹1,200", W / 2, 380, 120, "#e8262e");
+    text(g, s === 1 ? "महीने के आख़िर में" : "बिल: ₹40,000", W / 2, 480, 36, "#1a1a22");
+  },
+  rule: (g, s) => {
+    g.fillStyle = "#14331f";
+    g.fillRect(0, 0, W, H);
+    status(g, true);
+    text(g, "सैलरी ₹35,000", W / 2, 180, 46, "#ffffff");
+    g.fillStyle = "#6ae08a";
+    rr(g, 40, 260, W - 80, 230, 30);
+    g.fill();
+    text(g, "10% पहले अलग", W / 2, 330, 48, "#14331f");
+    text(g, "₹3,500 → बचत", W / 2, 420, 56, "#14331f");
+    if (s > 0) text(g, "ख़र्च बाद में ✓", W / 2, 580, 46, "#ffffff");
+  },
   leak: (g, s) => {
     g.fillStyle = "#101320";
     g.fillRect(0, 0, W, H);
