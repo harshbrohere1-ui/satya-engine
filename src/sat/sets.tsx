@@ -287,3 +287,23 @@ export const Headset: React.FC<{ head: V3; yaw: number; s?: number }> = ({ head,
     <M g={sphG(0.014, 8)} c="#e83a3a" p={[0.05, -0.12, 0.12]} />
   </group>
 );
+
+/** a fake "police station" video-call set: a printed backdrop, a desk with a "seal", a ring light */
+export const FakeStation: React.FC = () => (
+  <group>
+    <Room w={6} d={5} wall="#5a5048" wall2="#4a4038" floor="#6a5a4a" />
+    <M g={boxG(2.6, 1.9, 0.03)} c="#c8b890" tex="paper" p={[0, 1.45, -2.4]} />
+    <Label text="POLICE STATION" p={[0, 2.15, -2.38]} w={1.8} h={0.3} fg="#3a2a1a" bg="none" font={0.7} />
+    <Label text="CRIME BRANCH" p={[0, 1.85, -2.38]} w={1.2} h={0.2} fg="#7a2a1a" bg="none" font={0.7} />
+    <Table p={[0, 0, -1.0]} w={1.6} d={0.8} c="#5a3a22" />
+    <M g={cylG(0.05, 0.06, 0.1, 16)} c="#3a2a6a" p={[0.4, 0.81, -0.9]} />
+    <Label text="सरकारी मुहर" p={[0.1, 0.765, -0.75]} r={[-PI / 2, 0, 0.2]} w={0.3} h={0.18} fg="#3a2a6a" bg="#f4ead6" font={0.3} stamp />
+    {/* the ring light + tripod: the giveaway that this is a set */}
+    <group position={[1.6, 0, -0.2]}>
+      <M g={cylG(0.015, 0.015, 1.6, 8)} c="#1a1a22" tex="metal" p={[0, 0.8, 0]} />
+      <mesh geometry={torG(0.22, 0.025)} material={coreMat("#fff4e4", 1)} position={[0, 1.7, 0]} rotation={[0, -0.6, 0]} />
+      <pointLight position={[0, 1.7, 0.1]} color="#fff4e4" intensity={3} distance={4} decay={2} />
+    </group>
+    <M g={boxG(0.06, 0.06, 2.0)} c="#2a2a2a" tex="metal" p={[-2.0, 0.03, 0.4]} />
+  </group>
+);

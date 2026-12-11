@@ -2,7 +2,7 @@
 import * as THREE from "three";
 import { canvasTex } from "../inkbeat/core/kit";
 
-export type ScreenKind = "upi" | "chat" | "listing" | "call" | "otp" | "fraud" | "balance" | "rule" | "leak" | "sms" | "allow" | "credit" | "fee" | "threat" | "stop" | "deleted" | "notify" | "home" | "photo";
+export type ScreenKind = "crime" | "vcall" | "parcel" | "demand" | "nolaw" | "upi" | "chat" | "listing" | "call" | "otp" | "fraud" | "balance" | "rule" | "leak" | "sms" | "allow" | "credit" | "fee" | "threat" | "stop" | "deleted" | "notify" | "home" | "photo";
 export const F = (w: number, px: number) => `${w} ${px}px Poppins, Deva, sans-serif`;
 const W = 540;
 const H = 1100;
@@ -82,7 +82,87 @@ const button = (g: CanvasRenderingContext2D, x: number, y: number, w: number, h:
   text(g, label, x + w / 2, y + h / 2 + 2, h * 0.42, fg, 800, "center", w - 20);
 };
 
+const cop = (g: CanvasRenderingContext2D, cx: number, cy: number, r: number) => {
+  g.fillStyle = "#b89a62";
+  g.beginPath();
+  g.ellipse(cx, cy + r * 1.15, r * 1.1, r * 0.7, 0, 0, Math.PI * 2);
+  g.fill();
+  g.fillStyle = "#8e5a3c";
+  g.beginPath();
+  g.ellipse(cx, cy, r * 0.5, r * 0.6, 0, 0, Math.PI * 2);
+  g.fill();
+  g.fillStyle = "#8a7048";
+  g.fillRect(cx - r * 0.6, cy - r * 0.75, r * 1.2, r * 0.3);
+  g.fillStyle = "#1a1a22";
+  g.fillRect(cx - r * 0.25, cy - r * 0.05, r * 0.12, r * 0.08);
+  g.fillRect(cx + r * 0.13, cy - r * 0.05, r * 0.12, r * 0.08);
+  g.fillRect(cx - r * 0.22, cy + r * 0.2, r * 0.44, r * 0.07);
+};
 const draw: Record<ScreenKind, (g: CanvasRenderingContext2D, s: number) => void> = {
+  crime: (g, s) => {
+    g.fillStyle = s === 2 ? "#14331f" : "#2a1414";
+    g.fillRect(0, 0, W, H);
+    status(g, true);
+    text(g, s === 2 ? "CALL ENDED ✓" : s === 1 ? "12:47:03" : "INCOMING CALL…", W / 2, 140, 36, "#ffd0d0", 700);
+    cop(g, W / 2, 340, 110);
+    text(g, "MUMBAI CRIME BRANCH", W / 2, 560, 40, "#ffffff");
+    text(g, "+91 XXXXX XX990", W / 2, 620, 30, "#c8a0a0", 700);
+    if (s === 2) text(g, "बंटी ने फ़ोन काटा", W / 2, 760, 44, "#6ae08a");
+  },
+  vcall: (g, s) => {
+    g.fillStyle = "#3a3a48";
+    g.fillRect(0, 0, W, H);
+    g.fillStyle = "#c8b890";
+    g.fillRect(0, 0, W, 760);
+    text(g, "POLICE STATION", W / 2, 120, 40, "#3a2a1a");
+    cop(g, W / 2, 380, 170);
+    g.fillStyle = "#e8262e";
+    rr(g, 30, 30, 120, 50, 12);
+    g.fill();
+    text(g, "● LIVE", 90, 56, 28, "#ffffff");
+    g.fillStyle = "#1a1a22";
+    rr(g, 30, 790, W - 60, 120, 20);
+    g.fill();
+    text(g, s ? "कैमरा बंद = सीधे जेल!" : "कैमरा बंद मत करना!", W / 2, 850, 42, "#ff5a5a");
+  },
+  parcel: (g) => {
+    g.fillStyle = "#2a1414";
+    g.fillRect(0, 0, W, H);
+    status(g, true);
+    g.fillStyle = "#c8945a";
+    rr(g, 120, 180, 300, 240, 20);
+    g.fill();
+    g.fillStyle = "#8a5a32";
+    g.fillRect(255, 180, 30, 240);
+    text(g, "आपके नाम पार्सल", W / 2, 500, 44, "#ffffff");
+    g.fillStyle = "#e8262e";
+    rr(g, 60, 560, W - 120, 130, 24);
+    g.fill();
+    text(g, "DRUGS ⚠", W / 2, 628, 80, "#ffffff");
+  },
+  demand: (g) => {
+    g.fillStyle = "#f2f4f8";
+    g.fillRect(0, 0, W, H);
+    status(g, false);
+    bubble(g, 150, 330, [["\"जाँच के लिए", 36, "#1a1a22"], ["₹2,00,000", 76, "#e8262e"], ["इस खाते में", 36, "#1a1a22"], ["भेजिए\"", 36, "#1a1a22"]], "#ffffff");
+    text(g, "A/c 50XXXXXXX812", W / 2, 560, 34, "#5a5f70", 700);
+  },
+  nolaw: (g) => {
+    g.fillStyle = "#14223a";
+    g.fillRect(0, 0, W, H);
+    status(g, true);
+    text(g, "DIGITAL ARREST", W / 2, 300, 62, "#ffffff");
+    g.save();
+    g.translate(W / 2, 520);
+    g.rotate(-0.18);
+    g.strokeStyle = "#e8262e";
+    g.lineWidth = 14;
+    rr(g, -230, -80, 460, 160, 20);
+    g.stroke();
+    text(g, "क़ानून में नहीं", 0, 4, 66, "#e8262e");
+    g.restore();
+    text(g, "कॉल काटो · 1930", W / 2, 760, 50, "#6ae08a");
+  },
   upi: (g, s) => {
     g.fillStyle = "#f2f4f8";
     g.fillRect(0, 0, W, H);

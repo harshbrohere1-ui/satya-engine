@@ -33,6 +33,8 @@ export type ShotDef = {
   exposure?: number;
   /** the head CastLight goes to */
   lightAt?: V3;
+  /** framing guard: the smallest visible frame height (m) around the subject; default 0.85 with a character, 0.2 for inserts */
+  minView?: number;
   scene: (c: ShotCtx) => React.ReactNode;
   /** a 1–3 word story tag painted over the picture (sound-off readability) */
   tag?: string;
@@ -65,6 +67,66 @@ export const calcEpisode: CalculateMetadataFunction<EpisodeProps> = async ({ pro
   }
   const dur = words[words.length - 1].e + TAIL;
   return { durationInFrames: Math.ceil(dur * FPS), props: { ...props, words, hook, n } };
+};
+
+/** a gentle move every ~1.2 s between the planned beats (snapped to the nearest word onset) */
+const AUTO: [string, Record<string, number>][] = [["ORBIT_L", { deg: 8 }], ["PUSH", { frac: 0.05 }], ["ORBIT_R", { deg: 8 }], ["CRANE_UP", { up: 0.06 }], ["DOLLY_L", { side: 0.07 }], ["PUSH", { frac: 0.05 }], ["DOLLY_R", { side: 0.07 }], ["CRANE_DOWN", { up: 0.06 }]];
+const GAP = 1.2;
+const fillBeats = (planned: Beat[], prms: (BeatPrm | undefined)[], start: number, end: number, words: W[]) => {
+  const items = planned.map((b, i) => ({ b, p: prms[i] })).filter((x) => x.b.move !== "SHAKE");
+  const shakes = planned.map((b, i) => ({ b, p: prms[i] })).filter((x) => x.b.move === "SHAKE");
+  const times = [start, ...items.map((x) => x.b.t), end].sort((a, b) => a - b);
+  const extra: { b: Beat; p: BeatPrm }[] = [];
+  let k = Math.floor(start * 7) % AUTO.length;
+  for (let i = 0; i + 1 < times.length; i++) {
+    let t = times[i] + GAP;
+    while (times[i + 1] - t > 0.55) {
+      const w = words.find((x) => x.s - 0.2 >= t - 0.3 && x.s - 0.2 <= t + 0.3);
+      const at = w ? w.s - 0.2 : t;
+      const [move, prm] = AUTO[k++ % AUTO.length];
+      extra.push({ b: { t: at, move, dur: 0.6 }, p: prm as BeatPrm });
+      t = at + GAP;
+    }
+  }
+  const all = [...items, ...extra].sort((a, b) => a.b.t - b.b.t);
+  // a move never starts before the previous one ends
+  for (let i = 1; i < all.length; i++) {
+    const prev = all[i - 1];
+    const d = prev.p?.dur ?? (prev.b.move === "PUNCH" ? 0.2 : prev.b.dur);
+    if (all[i].b.t < prev.b.t + d) all[i] = { ...all[i], b: { ...all[i].b, t: prev.b.t + d } };
+  }
+  const out = [...all, ...shakes];
+  return { beats: out.map((x) => x.b), prms: out.map((x) => x.p) };
+};
+
+type C = { pos: V3; look: V3; fov: number; roll?: number; shake?: number };
+const vsub = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const vlen = (a: V3) => Math.hypot(a[0], a[1], a[2]);
+/** keep the subject in frame: never closer than minView fits, and never further than 30% of the fov off-axis */
+const guard = <T extends C>(p: T, subject: V3 | undefined, minView: number): T => {
+  if (!subject) return p;
+  const half = ((p.fov * Math.PI) / 180) / 2;
+  const minD = minView / 2 / Math.tan(half);
+  let pos = p.pos;
+  const toS = vsub(subject, pos);
+  const d = vlen(toS);
+  if (d < minD) {
+    const k = minD / Math.max(d, 1e-4);
+    pos = [subject[0] - toS[0] * k, subject[1] - toS[1] * k, subject[2] - toS[2] * k];
+  }
+  const v = vsub(p.look, pos);
+  const s = vsub(subject, pos);
+  const cos = (v[0] * s[0] + v[1] * s[1] + v[2] * s[2]) / (vlen(v) * vlen(s) || 1);
+  const ang = Math.acos(Math.min(1, Math.max(-1, cos)));
+  const lim = half * 0.45;
+  let look = p.look;
+  if (ang > lim) {
+    const u = (ang - lim) / ang;
+    const L = vlen(v);
+    const sn: V3 = [(s[0] / vlen(s)) * L, (s[1] / vlen(s)) * L, (s[2] / vlen(s)) * L];
+    look = [pos[0] + v[0] + (sn[0] - v[0]) * u, pos[1] + v[1] + (sn[1] - v[1]) * u, pos[2] + v[2] + (sn[2] - v[2]) * u];
+  }
+  return { ...p, pos, look };
 };
 
 const ease = (u: number) => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2);
@@ -165,16 +227,18 @@ export const Episode: React.FC<EpisodeProps> = ({ id, words, hook, n, muted }) =
   const s = plan.shots[k];
   const start = starts[k];
   const base = typeof s.cam === "function" ? s.cam({ t, at, start }) : s.cam;
-  const beats: Beat[] = (s.beats ?? []).map(([a, move]) => ({ t: Math.max(start, at(a) - 0.2), move, dur: 0.63 }));
-  const prms = (s.beats ?? []).map((b) => b[2]);
-  const p = poseAt(base, beats, start, t, prms);
+  const end = k + 1 < starts.length ? starts[k + 1] : words[words.length - 1].e + TAIL;
+  const planned: Beat[] = (s.beats ?? []).map(([a, move]) => ({ t: Math.max(start, at(a) - 0.2), move, dur: 0.63 }));
+  const { beats, prms } = fillBeats(planned, (s.beats ?? []).map((b) => b[2]), start, end, words);
+  const focus0 = typeof s.focus === "function" ? s.focus({ t, at, start, cam: base }) : s.focus;
+  const p = guard(poseAt(base, beats, start, t, prms), s.lightAt ?? focus0, s.minView ?? (s.lightAt ? 0.85 : 0.2));
   const cam = withShake(p, p.shake);
   const ctx: ShotCtx = { t, at, start, cam };
   const m = moodOf(s.mood);
   const focus = typeof s.focus === "function" ? s.focus(ctx) : s.focus;
   // punch-in on the cut: the frame starts 7% big and settles in 0.28 s (editor's "zoom cut")
   const age = t - start;
-  const punch = 1 + 0.07 * (1 - ease(clamp(age / 0.28)));
+  const punch = 1 + 0.04 * (1 - ease(clamp(age / 0.28)));
   const flash = k > 0 ? clamp(1 - age / 0.08) * 0.35 : clamp(1 - t / 0.25);
   const lastEnd = words[words.length - 1].e;
   const notes = (s.notes ?? []).map(([a, txt]) => ({ a: at(a) - 0.1, txt })).filter((x) => t >= x.a);

@@ -20,6 +20,8 @@ jobs:
           sparse-checkout: |
             film/episodes
             film/public/vo
+      - uses: actions/checkout@v4
+        with: {path: engine}
       - id: m
         env: {ID: "${{ inputs.id }}", CH: "${{ inputs.chunks }}"}
         run: |
@@ -39,6 +41,7 @@ jobs:
           print(frames, ranges)
           P
           test -f assets/episodes/$ID.json
+          python3 engine/tools/check_anchors.py engine/src/sat/${ID:0:4}.tsx assets/vo/$ID.words.json
       - uses: actions/upload-artifact@v4
         with: {name: assets, path: assets/, retention-days: 2}
   render:
