@@ -88,8 +88,8 @@ export const EP01: Plan = {
     {
       at: "पहुँच",
       mood: "night",
-      cam: aim([0.35, 1.62, 1.25], raviHead(RAVI_ROOM), 42, 0.4),
-      beats: [["पहुँच", "PUNCH", { frac: 0.35, dur: 0.25 }], ["पहुँच", "SHAKE"]],
+      cam: aim([0.45, 1.6, 2.1], raviHead(RAVI_ROOM), 40, 0.4),
+      beats: [["पहुँच", "PUNCH", { frac: 0.22, dur: 0.25 }], ["पहुँच", "SHAKE"]],
       focus: raviHead(RAVI_ROOM),
       blur: 2.4,
       lightAt: raviHead(RAVI_ROOM),
@@ -122,25 +122,25 @@ export const EP01: Plan = {
     {
       at: "सात",
       mood: "cold",
-      cam: aim([0.9, 2.1, 1.9], [0.15, 1.0, -0.6], 44, 0.42),
+      cam: aim([1.0, 2.0, 1.2], [-0.1, 1.05, -0.7], 44, 0.42),
       beats: [["सात", "CRANE_DOWN", { up: 0.6, dur: 1.0 }], ["अस्पताल", "PUSH", { frac: 0.18 }]],
       focus: [0.4, 1.3, -0.5],
       blur: 1.4,
       tag: "7 दिन पहले",
-      lightAt: raviHead([0.85, 0, -0.4]),
+      lightAt: raviHead([-0.8, 0, -0.5]),
       scene: (c) => (
         <>
           <Ward t={c.t} />
           <group position={MAA_FEET} rotation={[-PI / 2 + 0.3, 0, 0]}>
-            <Character3D {...MAA} position={[0, 0, 0]} yaw={PI} t={c.t} face={{ eyes: "half", mouth: "flat", brows: "worried" }} pose={{ armL: [8, 20], armR: [8, 20] }} />
+            <Character3D {...MAA} position={[0, 0, 0]} yaw={0} t={c.t} face={{ eyes: "half", mouth: "flat", brows: "worried" }} pose={{ armL: [8, 20], armR: [8, 20] }} />
           </group>
           <group position={MAA_FEET} rotation={[-PI / 2 + 0.3, 0, 0]}>
-            <mesh position={[0, 0.45, -0.1]}>
+            <mesh position={[0, 0.42, 0.1]}>
               <boxGeometry args={[0.7, 0.95, 0.22]} />
               <meshToonMaterial color="#7ab0c8" />
             </mesh>
           </group>
-          <Character3D {...RAVI} position={[0.85, 0, -0.4]} yaw={-PI / 2 - 0.3} t={c.t} face={{ eyes: "open", mouth: "frown", brows: "worried", look: -0.3 }} pose={{ armL: [10, 30], armR: [12, 40], headNod: 12, lean: 4 }} faceCamera={c.cam.pos} faceCameraAmount={0.2} />
+          <Character3D {...RAVI} position={[-0.8, 0, -0.5]} yaw={PI / 2 + 0.3} t={c.t} face={{ eyes: "open", mouth: "frown", brows: "worried", look: -0.3 }} pose={{ armL: [10, 30], armR: [12, 40], headNod: 12, lean: 4 }} faceCamera={c.cam.pos} faceCameraAmount={0.2} />
         </>
       ),
     },
@@ -220,7 +220,7 @@ export const EP01: Plan = {
       scene: (c) => (
         <>
           <Corridor />
-          {insert("allow", passed(c, ["allow", "कॉन्टैक्ट्स", "गैलरी"]), [0.2, 1.25, -0.3], 0.15)}
+          {insert("allow", passed(c, ["कॉन्टैक्ट्स", "गैलरी", "सब#3"]), [0.2, 1.25, -0.3], 0.15)}
         </>
       ),
     },
@@ -243,8 +243,8 @@ export const EP01: Plan = {
     {
       at: "सिर्फ़#2",
       mood: "night",
-      cam: aim([-0.45, 1.6, 0.6], raviHead([0.2, 0, -0.6]), 38, 0.4),
-      beats: [["सिर्फ़#2", "PUSH", { frac: 0.2 }], ["तीन", "PUNCH", { frac: 0.08 }]],
+      cam: aim([-0.5, 1.6, 0.9], raviHead([0.2, 0, -0.6]), 40, 0.4),
+      beats: [["सिर्फ़#2", "PUSH", { frac: 0.12 }], ["तीन", "PUNCH", { frac: 0.08 }]],
       focus: raviHead([0.2, 0, -0.6]),
       blur: 2.4,
       lightAt: raviHead([0.2, 0, -0.6]),

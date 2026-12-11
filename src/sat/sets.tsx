@@ -168,6 +168,9 @@ export const Counter: React.FC<{ bill?: boolean }> = ({ bill = true }) => (
     {/* queue rope posts */}
     {[-1.2, 0.0, 1.2].map((x) => <M key={x} g={cylG(0.03, 0.05, 0.95, 10)} c="#c99f4b" tex="metal" p={[x, 0.475, 1.6]} />)}
     <M g={boxG(2.4, 0.04, 0.04)} c="#b0303a" tex="fabric" p={[0, 0.88, 1.6]} />
+    <M g={boxG(6, 2.9, 0.12)} c="#d4ccb8" tex="plaster" p={[0, 1.45, 2.56]} cast={false} />
+    <Label text="बाहर · EXIT" p={[-1.6, 2.2, 2.49]} r={[0, PI, 0]} w={1.0} h={0.3} fg="#ffffff" bg="#1a8a3a" font={0.6} />
+    <M g={boxG(1.0, 2.1, 0.05)} c="#7a5a3a" tex="planks" p={[-1.6, 1.05, 2.48]} />
     <Label text="CASH" p={[-2.2, 1.6, -2.43]} w={0.7} h={0.3} fg="#ffffff" bg="#2e8a86" font={0.6} />
     <mesh geometry={boxG(1.2, 0.05, 0.15)} material={coreMat("#f4fbff", 1)} position={[0, 2.86, 0]} />
   </group>

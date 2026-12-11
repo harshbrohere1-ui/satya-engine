@@ -63,7 +63,11 @@ const bubble = (g: CanvasRenderingContext2D, y: number, h: number, lines: [strin
   g.fillStyle = bg;
   rr(g, left ? 30 : 90, y, 420, h, 26);
   g.fill();
-  lines.forEach(([s, px, col], i) => text(g, s, left ? 60 : 120, y + 44 + i * (px + 22), px, col, 800, "left", 380));
+  let yy = y + 20;
+  lines.forEach(([s, px, col]) => {
+    text(g, s, left ? 60 : 120, yy + px * 0.6, px, col, 800, "left", 380);
+    yy += px * 1.35;
+  });
 };
 const button = (g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, label: string, bg: string, fg: string, hot = 0) => {
   g.fillStyle = bg;
@@ -153,7 +157,7 @@ const draw: Record<ScreenKind, (g: CanvasRenderingContext2D, s: number) => void>
     g.fillRect(0, 0, W, H);
     status(g, false);
     text(g, "BANK", W / 2, 110, 34, "#1a1a22");
-    bubble(g, 170, 250, [["A/c XX4521 में", 34, "#1a1a22"], ["₹3,500", 72, "#1a8a3a"], ["CREDITED ✓", 36, "#1a8a3a"]], "#ffffff");
+    bubble(g, 170, 290, [["A/c XX4521 में", 34, "#1a1a22"], ["₹3,500", 72, "#1a8a3a"], ["CREDITED ✓", 36, "#1a8a3a"]], "#ffffff");
     text(g, "लोन: ₹5,000", W / 2, 520, 44, "#1a1a22");
   },
   fee: (g) => {

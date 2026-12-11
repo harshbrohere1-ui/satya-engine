@@ -128,7 +128,7 @@ const Tag: React.FC<{ text: string; age: number }> = ({ text, age }) => {
 const Note: React.FC<{ text: string; age: number; idx: number }> = ({ text, age, idx }) => {
   const u = ease(clamp(age / 0.25));
   return (
-    <div style={{ position: "absolute", left: 60, right: 60, top: 120 + idx * 150, transform: `translateY(${(1 - u) * -220}px)`, background: "rgba(250,250,255,0.96)", borderRadius: 30, padding: "22px 30px", display: "flex", gap: 22, alignItems: "center", boxShadow: "0 12px 30px rgba(0,0,0,0.4)" }}>
+    <div style={{ position: "absolute", left: 60, right: 60, top: 330 + idx * 150, transform: `translateY(${(1 - u) * -220}px)`, background: "rgba(250,250,255,0.96)", borderRadius: 30, padding: "22px 30px", display: "flex", gap: 22, alignItems: "center", boxShadow: "0 12px 30px rgba(0,0,0,0.4)" }}>
       <div style={{ width: 72, height: 72, borderRadius: 18, background: "#25b04a", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: FONT, fontWeight: 800, fontSize: 40, color: "#fff" }}>✆</div>
       <span style={{ fontFamily: FONT, fontWeight: 700, fontSize: 44, color: "#1a1a22" }}>{text}</span>
     </div>
