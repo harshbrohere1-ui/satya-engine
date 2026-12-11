@@ -1,0 +1,22 @@
+name: preview
+run-name: "preview ${{ inputs.id }}"
+on:
+  workflow_dispatch:
+    inputs:
+      run: {description: "episode run id"}
+      id: {default: ep01_loan_app}
+permissions: {actions: read, contents: read}
+jobs:
+  small:
+    runs-on: ubuntu-latest
+    steps:
+      - env: {GH_TOKEN: "${{ github.token }}", RUN: "${{ inputs.run }}", ID: "${{ inputs.id }}"}
+        run: |
+          gh run download "$RUN" -R "$GITHUB_REPOSITORY" -n "reel-$ID" -D reel
+          sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg >/dev/null
+          f=$(ls reel/*.mp4 | head -1)
+          mkdir -p out
+          ffmpeg -nostdin -v error -i "$f" -vf scale=432:768 -c:v libx264 -preset slow -crf 30 -c:a aac -b:a 64k -ac 1 -movflags +faststart "out/$ID.small.mp4"
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        with: {name: "small-${{ inputs.id }}", path: out/, retention-days: 7, compression-level: 0}
