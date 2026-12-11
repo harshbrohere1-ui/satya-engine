@@ -1,0 +1,31 @@
+name: bench
+on:
+  workflow_dispatch:
+    inputs:
+      comp: {default: DemoMove}
+      frames: {default: "0-29"}
+      conc: {default: "4"}
+jobs:
+  bench:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: npm ci --no-audit --no-fund
+      - name: Check private scripts access
+        uses: actions/checkout@v4
+        with:
+          repository: harshbrohere1-ui/satya-autopilot
+          ssh-key: ${{ secrets.SCRIPTS_DEPLOY_KEY }}
+          path: private
+          sparse-checkout: film/episodes
+      - run: ls private/film/episodes | head -3
+      - name: Render
+        env: {COMP: "${{ inputs.comp }}", FRAMES: "${{ inputs.frames }}", CONC: "${{ inputs.conc }}"}
+        run: |
+          nproc
+          /usr/bin/time -f "TOTAL %e s" npx remotion render src/index.ts "$COMP" out/bench.mp4 --frames="$FRAMES" --concurrency="$CONC" --gl=swangle --timeout=600000 2>&1 | tail -4
+      - uses: actions/upload-artifact@v4
+        with: {name: bench, path: out/, retention-days: 3}
