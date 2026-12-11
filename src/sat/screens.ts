@@ -2,7 +2,7 @@
 import * as THREE from "three";
 import { canvasTex } from "../inkbeat/core/kit";
 
-export type ScreenKind = "balance" | "rule" | "leak" | "sms" | "allow" | "credit" | "fee" | "threat" | "stop" | "deleted" | "notify" | "home" | "photo";
+export type ScreenKind = "call" | "otp" | "fraud" | "balance" | "rule" | "leak" | "sms" | "allow" | "credit" | "fee" | "threat" | "stop" | "deleted" | "notify" | "home" | "photo";
 export const F = (w: number, px: number) => `${w} ${px}px Poppins, Deva, sans-serif`;
 const W = 540;
 const H = 1100;
@@ -83,6 +83,73 @@ const button = (g: CanvasRenderingContext2D, x: number, y: number, w: number, h:
 };
 
 const draw: Record<ScreenKind, (g: CanvasRenderingContext2D, s: number) => void> = {
+  call: (g, s) => {
+    g.fillStyle = s === 2 ? "#3a1414" : "#14223a";
+    g.fillRect(0, 0, W, H);
+    status(g, true);
+    text(g, s === 2 ? "CALL ENDED" : s === 1 ? "04:12" : "INCOMING CALL…", W / 2, 140, 34, "#c8d0ff", 700);
+    g.fillStyle = "#2a5ad0";
+    g.beginPath();
+    g.arc(W / 2, 330, 110, 0, Math.PI * 2);
+    g.fill();
+    text(g, "BANK", W / 2, 335, 56, "#ffffff");
+    text(g, "BANK HELPLINE", W / 2, 510, 46, "#ffffff");
+    text(g, "+91 98XXX XX210", W / 2, 570, 30, "#9aa4d0", 700);
+    if (s === 1) {
+      g.fillStyle = "#e8262e";
+      rr(g, 40, 640, W - 80, 170, 26);
+      g.fill();
+      text(g, "पिंकी शर्मा", W / 2, 690, 40, "#ffffff");
+      text(g, "A/c XXXX4521", W / 2, 760, 40, "#ffffff");
+    }
+    if (s === 0) {
+      g.fillStyle = "#e8262e";
+      g.beginPath();
+      g.arc(150, 900, 60, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = "#1a8a3a";
+      g.beginPath();
+      g.arc(W - 150, 900, 60, 0, Math.PI * 2);
+      g.fill();
+      text(g, "✆", 150, 900, 60, "#ffffff", 400);
+      text(g, "✆", W - 150, 900, 60, "#ffffff", 400);
+    }
+    if (s === 2) text(g, "✓ फ़ोन काटा", W / 2, 760, 56, "#6ae08a");
+  },
+  otp: (g, s) => {
+    g.fillStyle = "#f2f4f8";
+    g.fillRect(0, 0, W, H);
+    status(g, false);
+    text(g, "BANK", W / 2, 110, 34, "#1a1a22");
+    g.fillStyle = "#ffffff";
+    rr(g, 30, 170, W - 60, 480, 26);
+    g.fill();
+    text(g, "आपका OTP है:", 60, 230, 34, "#1a1a22", 700, "left");
+    text(g, "482913", W / 2, 330, 100, "#1a1a22");
+    if (s > 0) {
+      g.fillStyle = "#e8262e";
+      rr(g, 50, 420, W - 100, 200, 22);
+      g.fill();
+    }
+    text(g, "इसे किसी के साथ", W / 2, 475, 38, s > 0 ? "#ffffff" : "#5a5f70");
+    text(g, "शेयर न करें", W / 2, 555, 52, s > 0 ? "#ffffff" : "#5a5f70");
+  },
+  fraud: (g) => {
+    g.fillStyle = "#14223a";
+    g.fillRect(0, 0, W, H);
+    status(g, true);
+    text(g, "\"OTP बता दीजिए…\"", W / 2, 300, 50, "#ffffff");
+    g.save();
+    g.translate(W / 2, 560);
+    g.rotate(-0.2);
+    g.strokeStyle = "#e8262e";
+    g.lineWidth = 16;
+    rr(g, -220, -90, 440, 180, 20);
+    g.stroke();
+    text(g, "FRAUD", 0, 6, 120, "#e8262e");
+    g.restore();
+    text(g, "फ़ोन काटो · 1930", W / 2, 820, 50, "#6ae08a");
+  },
   balance: (g, s) => {
     g.fillStyle = "#f2f4f8";
     g.fillRect(0, 0, W, H);
