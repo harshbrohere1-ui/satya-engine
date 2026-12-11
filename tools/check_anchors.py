@@ -4,7 +4,7 @@ import json, re, sys
 src = open(sys.argv[1]).read(); W = json.load(open(sys.argv[2]))["words"]
 norm = lambda s: re.sub(r"[…।,.!?—\"'“”‘’:;]", "", s).strip()
 ws = [norm(w["w"]) for w in W]
-anchors = re.findall(r'at:\s*"([^"]+)"', src) + re.findall(r'\[\s*"([^"]+)",\s*"(?:PUSH|PULL|PUNCH|MACRO|ORBIT_L|ORBIT_R|CRANE_UP|CRANE_DOWN|DOLLY_L|DOLLY_R|TILT_UP|TILT_DOWN|WHIP|SHAKE)"', src) + re.findall(r'c\.at\("([^"]+)"', src)
+anchors = re.findall(r'(?<![A-Za-z])at:\s*"([^"]+)"', src) + re.findall(r'\[\s*"([^"]+)",\s*"(?:PUSH|PULL|PUNCH|MACRO|ORBIT_L|ORBIT_R|CRANE_UP|CRANE_DOWN|DOLLY_L|DOLLY_R|TILT_UP|TILT_DOWN|WHIP|SHAKE)"', src) + re.findall(r'c\.at\("([^"]+)"', src)
 bad = []
 for a in anchors:
     w, _, k = a.partition("#"); k = int(k or 1)
