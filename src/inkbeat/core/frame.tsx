@@ -7,10 +7,11 @@ const loadFonts = () => {
   if (!fontsP)
     fontsP = Promise.all(
       [
-        ["fonts/Poppins-ExtraBold.ttf", "800"],
-        ["fonts/Poppins-Bold.ttf", "700"],
-      ].map(([f, w]) =>
-        new FontFace("Poppins", `url(${staticFile(f)})`, { weight: w })
+        ["Poppins", "fonts/Poppins-ExtraBold.ttf", "800"],
+        ["Poppins", "fonts/Poppins-Bold.ttf", "700"],
+        ["Deva", "fonts/NotoSansDevanagari-VF.ttf", "100 900"],
+      ].map(([fam, f, w]) =>
+        new FontFace(fam, `url(${staticFile(f)})`, { weight: w })
           .load()
           .then((x) => {
             document.fonts.add(x);

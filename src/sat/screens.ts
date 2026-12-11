@@ -1,0 +1,225 @@
+// Phone screen UIs drawn on a canvas (cached per kind+state). Fonts: Poppins with Noto Sans Devanagari fallback.
+import * as THREE from "three";
+import { canvasTex } from "../inkbeat/core/kit";
+
+export type ScreenKind = "leak" | "sms" | "allow" | "credit" | "fee" | "threat" | "stop" | "deleted" | "notify" | "home" | "photo";
+export const F = (w: number, px: number) => `${w} ${px}px Poppins, Deva, sans-serif`;
+const W = 540;
+const H = 1100;
+
+const rr = (g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) => {
+  g.beginPath();
+  g.moveTo(x + r, y);
+  g.arcTo(x + w, y, x + w, y + h, r);
+  g.arcTo(x + w, y + h, x, y + h, r);
+  g.arcTo(x, y + h, x, y, r);
+  g.arcTo(x, y, x + w, y, r);
+  g.closePath();
+};
+const text = (g: CanvasRenderingContext2D, s: string, x: number, y: number, px: number, col: string, w = 800, align: CanvasTextAlign = "center", maxW = W - 60) => {
+  g.fillStyle = col;
+  g.textAlign = align;
+  g.textBaseline = "middle";
+  let fs = px;
+  g.font = F(w, fs);
+  while (g.measureText(s).width > maxW && fs > 10) {
+    fs *= 0.94;
+    g.font = F(w, fs);
+  }
+  g.fillText(s, x, y);
+};
+const status = (g: CanvasRenderingContext2D, dark: boolean) => {
+  text(g, "9:41", 50, 34, 26, dark ? "#ffffff" : "#1a1a22", 700, "left");
+  g.fillStyle = dark ? "#ffffff" : "#1a1a22";
+  for (let i = 0; i < 4; i++) g.fillRect(420 + i * 12, 40 - i * 5, 8, 8 + i * 5);
+  rr(g, 475, 24, 40, 20, 5);
+  g.fill();
+};
+/** a cartoon avatar (the hero's photo): head + shoulders, no real likeness */
+const avatar = (g: CanvasRenderingContext2D, cx: number, cy: number, r: number, bg = "#f5c46a") => {
+  g.save();
+  g.beginPath();
+  g.arc(cx, cy, r, 0, Math.PI * 2);
+  g.clip();
+  g.fillStyle = bg;
+  g.fillRect(cx - r, cy - r, r * 2, r * 2);
+  g.fillStyle = "#2b4a8a";
+  g.beginPath();
+  g.ellipse(cx, cy + r * 0.95, r * 0.8, r * 0.55, 0, 0, Math.PI * 2);
+  g.fill();
+  g.fillStyle = "#c98a62";
+  g.beginPath();
+  g.ellipse(cx, cy - r * 0.05, r * 0.38, r * 0.45, 0, 0, Math.PI * 2);
+  g.fill();
+  g.fillStyle = "#2a2026";
+  g.beginPath();
+  g.ellipse(cx, cy - r * 0.38, r * 0.4, r * 0.2, 0, Math.PI, Math.PI * 2);
+  g.fill();
+  g.fillRect(cx - r * 0.14, cy - r * 0.08, r * 0.06, r * 0.08);
+  g.fillRect(cx + r * 0.08, cy - r * 0.08, r * 0.06, r * 0.08);
+  g.restore();
+};
+const bubble = (g: CanvasRenderingContext2D, y: number, h: number, lines: [string, number, string][], bg: string, left = true) => {
+  g.fillStyle = bg;
+  rr(g, left ? 30 : 90, y, 420, h, 26);
+  g.fill();
+  lines.forEach(([s, px, col], i) => text(g, s, left ? 60 : 120, y + 44 + i * (px + 22), px, col, 800, "left", 380));
+};
+const button = (g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, label: string, bg: string, fg: string, hot = 0) => {
+  g.fillStyle = bg;
+  rr(g, x, y, w, h, h / 2);
+  g.fill();
+  if (hot) {
+    g.strokeStyle = "#ffffff";
+    g.lineWidth = 8;
+    rr(g, x - 8, y - 8, w + 16, h + 16, h / 2 + 8);
+    g.stroke();
+  }
+  text(g, label, x + w / 2, y + h / 2 + 2, h * 0.42, fg, 800, "center", w - 20);
+};
+
+const draw: Record<ScreenKind, (g: CanvasRenderingContext2D, s: number) => void> = {
+  leak: (g, s) => {
+    g.fillStyle = "#101320";
+    g.fillRect(0, 0, W, H);
+    status(g, true);
+    text(g, "LOAN RECOVERY", W / 2, 120, 34, "#ff5a5a");
+    avatar(g, W / 2, 360, 170);
+    g.fillStyle = "#e8262e";
+    rr(g, 30, 590, W - 60, 230, 30);
+    g.fill();
+    text(g, s > 0 ? "247" : "...", W / 2, 670, 110, "#ffffff");
+    text(g, "CONTACTS को भेजा गया", W / 2, 770, 40, "#ffffff");
+    for (let i = 0; i < 5; i++) {
+      g.fillStyle = "#1e2338";
+      rr(g, 30, 860 + i * 46, W - 60, 38, 12);
+      g.fill();
+      text(g, ["माँ ✓", "पिंकी दीदी ✓", "शर्मा जी ✓", "ऑफ़िस ग्रुप ✓", "+243 और ✓"][i], 60, 879 + i * 46, 24, "#c8d0ff", 700, "left");
+    }
+  },
+  photo: (g) => {
+    g.fillStyle = "#16182a";
+    g.fillRect(0, 0, W, H);
+    status(g, true);
+    bubble(g, 140, 130, [["अज्ञात नंबर", 26, "#9aa4d0"], ["फ़ोटो देखो", 34, "#ffffff"]], "#262b48");
+    avatar(g, W / 2, 520, 190);
+    g.fillStyle = "#e8262e";
+    rr(g, 40, 760, W - 80, 110, 20);
+    g.fill();
+    text(g, "LOAN FRAUD ⚠", W / 2, 815, 50, "#ffffff");
+  },
+  notify: (g, s) => {
+    g.fillStyle = "#0e1a2a";
+    g.fillRect(0, 0, W, H);
+    status(g, true);
+    text(g, "WhatsApp", W / 2, 120, 30, "#6ae08a");
+    avatar(g, W / 2, 330, 120, ["#f5c46a", "#9ad0f5", "#f59ad0"][s % 3]);
+    bubble(g, 500, 200, [["रवि ने लोन लिया है!", 34, "#ffffff"], ["पैसे वापस नहीं किए ⚠", 30, "#ffb0b0"]], "#203a2c");
+  },
+  home: (g) => {
+    g.fillStyle = "#1a2450";
+    g.fillRect(0, 0, W, H);
+    status(g, true);
+    text(g, "9:41", W / 2, 220, 120, "#ffffff", 700);
+  },
+  sms: (g, s) => {
+    g.fillStyle = "#f2f4f8";
+    g.fillRect(0, 0, W, H);
+    status(g, false);
+    text(g, "संदेश", W / 2, 110, 34, "#1a1a22");
+    bubble(g, 170, 330, [["INSTA LOAN", 40, "#e8262e"], ["बिना काग़ज़", 46, "#1a1a22"], ["5 मिनट में लोन!", 46, "#1a1a22"], ["₹5,000 तुरंत", 40, "#1a8a3a"]], "#ffffff");
+    button(g, 60, 560, W - 120, 100, "अभी DOWNLOAD करो", "#1a8a3a", "#ffffff", s);
+    text(g, "bit.ly/insta-loan-5min", W / 2, 720, 28, "#3d5fbf", 700);
+  },
+  allow: (g, s) => {
+    g.fillStyle = "#2a2f45";
+    g.fillRect(0, 0, W, H);
+    status(g, true);
+    const items = ["CONTACTS", "GALLERY", "SMS + CALLS"];
+    const icons = ["☎", "▦", "✉"];
+    const i = Math.min(2, Math.max(0, s - 1));
+    g.fillStyle = "#ffffff";
+    rr(g, 40, 300, W - 80, 520, 36);
+    g.fill();
+    text(g, icons[i], W / 2, 400, 90, "#1a1a22", 400);
+    text(g, `INSTA LOAN को`, W / 2, 500, 36, "#1a1a22");
+    text(g, `${items[i]} की अनुमति दें?`, W / 2, 560, 40, "#e8262e");
+    button(g, 70, 660, 180, 90, "DENY", "#e6e8ee", "#5a5f70");
+    button(g, 290, 660, 180, 90, "ALLOW", "#1a73e8", "#ffffff", s > 0 ? 1 : 0);
+    text(g, `${i + 1} / 3`, W / 2, 870, 30, "#c8d0ff", 700);
+  },
+  credit: (g) => {
+    g.fillStyle = "#f2f4f8";
+    g.fillRect(0, 0, W, H);
+    status(g, false);
+    text(g, "BANK", W / 2, 110, 34, "#1a1a22");
+    bubble(g, 170, 250, [["A/c XX4521 में", 34, "#1a1a22"], ["₹3,500", 72, "#1a8a3a"], ["CREDITED ✓", 36, "#1a8a3a"]], "#ffffff");
+    text(g, "लोन: ₹5,000", W / 2, 520, 44, "#1a1a22");
+  },
+  fee: (g) => {
+    g.fillStyle = "#f2f4f8";
+    g.fillRect(0, 0, W, H);
+    status(g, false);
+    text(g, "लोन: ₹5,000", W / 2, 180, 44, "#1a1a22");
+    text(g, "मिले: ₹3,500", W / 2, 260, 44, "#1a8a3a");
+    g.fillStyle = "#e8262e";
+    rr(g, 40, 340, W - 80, 220, 30);
+    g.fill();
+    text(g, "−₹1,500", W / 2, 420, 84, "#ffffff");
+    text(g, "प्रोसेसिंग फ़ीस", W / 2, 510, 40, "#ffffff");
+    text(g, "7 दिन में लौटाओ: ₹5,000", W / 2, 640, 34, "#e8262e");
+  },
+  threat: (g, s) => {
+    g.fillStyle = "#1a0808";
+    g.fillRect(0, 0, W, H);
+    status(g, true);
+    text(g, "अज्ञात नंबर", W / 2, 110, 30, "#ff9a9a");
+    bubble(g, 170, 200, [["₹12,000", 70, "#ff3a3a"], ["आज ही लौटाओ…", 38, "#ffffff"]], "#3a1414");
+    if (s > 0) bubble(g, 400, 270, [["वरना तुम्हारी", 38, "#ffffff"], ["फ़ोटो सबको", 46, "#ff3a3a"], ["जाएगी", 46, "#ff3a3a"]], "#3a1414");
+    if (s > 1) avatar(g, W / 2, 860, 120, "#ff8a8a");
+  },
+  stop: (g) => {
+    g.fillStyle = "#2a2f45";
+    g.fillRect(0, 0, W, H);
+    status(g, true);
+    g.fillStyle = "#ffffff";
+    rr(g, 40, 260, W - 80, 440, 36);
+    g.fill();
+    text(g, "!", W / 2, 360, 90, "#1a1a22", 400);
+    text(g, "LOAN APP माँग रहा है:", W / 2, 460, 34, "#1a1a22");
+    text(g, "CONTACTS", W / 2, 530, 56, "#e8262e");
+    g.strokeStyle = "#e8262e";
+    g.lineWidth = 34;
+    g.beginPath();
+    g.moveTo(90, 220);
+    g.lineTo(W - 90, 740);
+    g.moveTo(W - 90, 220);
+    g.lineTo(90, 740);
+    g.stroke();
+    g.fillStyle = "#e8262e";
+    rr(g, 70, 800, W - 140, 140, 70);
+    g.fill();
+    text(g, "STOP", W / 2, 872, 70, "#ffffff");
+  },
+  deleted: (g) => {
+    g.fillStyle = "#14331f";
+    g.fillRect(0, 0, W, H);
+    status(g, true);
+    text(g, "✓", W / 2, 380, 220, "#6ae08a");
+    text(g, "APP DELETED", W / 2, 600, 56, "#ffffff");
+    text(g, "शिकायत दर्ज: 1930", W / 2, 690, 40, "#6ae08a");
+  },
+};
+
+const screenMats = new Map<string, THREE.MeshBasicMaterial>();
+export const screenMat = (kind: ScreenKind, s = 0, glow = 0.95) => {
+  const key = `${kind}|${s}|${glow}`;
+  let m = screenMats.get(key);
+  if (!m) {
+    if (screenMats.size > 60) screenMats.clear();
+    const tex = canvasTex(`scr|${kind}|${s}`, W, H, (g) => draw[kind](g, s));
+    m = new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, color: new THREE.Color(glow, glow, glow) });
+    screenMats.set(key, m);
+  }
+  return m;
+};

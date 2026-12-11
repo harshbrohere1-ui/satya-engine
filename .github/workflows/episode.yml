@@ -1,0 +1,88 @@
+name: episode
+run-name: "render ${{ inputs.id }}"
+on:
+  workflow_dispatch:
+    inputs:
+      id: {description: "episode id, e.g. ep01_loan_app", default: ep01_loan_app}
+      chunks: {description: "parallel jobs", default: "20"}
+concurrency: {group: "ep-${{ inputs.id }}", cancel-in-progress: false}
+jobs:
+  prep:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: harshbrohere1-ui/satya-autopilot
+          ssh-key: ${{ secrets.SCRIPTS_DEPLOY_KEY }}
+          path: private
+          sparse-checkout: |
+            film/episodes
+            film/public/vo
+      - id: m
+        env: {ID: "${{ inputs.id }}", CH: "${{ inputs.chunks }}"}
+        run: |
+          mkdir -p assets/vo assets/episodes
+          cp private/film/public/vo/$ID.mp3 private/film/public/vo/$ID.words.json assets/vo/
+          python3 - <<'P'
+          import json, glob, math, os
+          ID = os.environ["ID"]; CH = int(os.environ["CH"])
+          for f in glob.glob("private/film/episodes/ep*.json"):
+              e = json.load(open(f))
+              if e.get("id") == ID: json.dump(e, open(f"assets/episodes/{ID}.json", "w"), ensure_ascii=False)
+          w = json.load(open(f"assets/vo/{ID}.words.json"))["words"]
+          frames = math.ceil((w[-1]["e"] + 1.7) * 30)
+          step = math.ceil(frames / CH)
+          ranges = [f"{a}-{min(frames, a + step) - 1}" for a in range(0, frames, step)]
+          open(os.environ["GITHUB_OUTPUT"], "a").write("matrix=" + json.dumps(ranges) + "\n")
+          print(frames, ranges)
+          P
+          test -f assets/episodes/$ID.json
+      - uses: actions/upload-artifact@v4
+        with: {name: assets, path: assets/, retention-days: 2}
+  render:
+    needs: prep
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        range: ${{ fromJSON(needs.prep.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22, cache: npm}
+      - run: npm ci --no-audit --no-fund
+      - uses: actions/download-artifact@v4
+        with: {name: assets, path: public/}
+      - name: Render frames ${{ matrix.range }}
+        env: {ID: "${{ inputs.id }}", R: "${{ matrix.range }}"}
+        run: |
+          A=$(printf %05d ${R%-*})
+          npx remotion render src/index.ts Episode out/c_$A.mp4 --props="{\"id\":\"$ID\",\"words\":[],\"hook\":\"\",\"n\":0,\"muted\":true}" \
+            --frames="$R" --concurrency=4 --gl=swangle --timeout=900000 --crf=15 --muted 2>&1 | tail -5
+      - uses: actions/upload-artifact@v4
+        with: {name: "chunk-${{ strategy.job-index }}", path: out/, retention-days: 2}
+  assemble:
+    needs: [prep, render]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {pattern: "chunk-*", path: chunks, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {name: assets, path: assets/}
+      - env: {ID: "${{ inputs.id }}"}
+        run: |
+          sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg >/dev/null
+          pip install -q numpy
+          ls chunks | sort | sed "s|^|file '$PWD/chunks/|;s|$|'|" > list.txt
+          ffmpeg -nostdin -v error -f concat -safe 0 -i list.txt -c copy video.mp4
+          python3 tools/sfx.py video.mp4 assets/vo/$ID.mp3 mix.wav
+          ffmpeg -nostdin -v error -i video.mp4 -i mix.wav -map 0:v -map 1:a -c:v copy \
+            -af "loudnorm=I=-14:TP=-1:LRA=9" -c:a aac -b:a 192k -ar 48000 -shortest -movflags +faststart final.mp4
+          python3 tools/pack.py assets/episodes/$ID.json reel final.mp4
+          ls -la reel
+      - uses: actions/upload-artifact@v4
+        with: {name: "reel-${{ inputs.id }}", path: reel/, retention-days: 90}

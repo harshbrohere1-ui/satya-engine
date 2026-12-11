@@ -1,0 +1,38 @@
+name: stills
+run-name: "stills ${{ inputs.id }}"
+on:
+  workflow_dispatch:
+    inputs:
+      id: {default: ep01_loan_app}
+      times: {description: "seconds, space separated", default: "0.4 2.0 3.4 5.0 8.5 10.8 12.6 14.6 17.0 19.8 22.2 24.0 25.4 27.6 29.9 32.0 33.6 35.6 37.8 39.2 41.0 42.6 44.0"}
+jobs:
+  stills:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: harshbrohere1-ui/satya-autopilot
+          ssh-key: ${{ secrets.SCRIPTS_DEPLOY_KEY }}
+          path: private
+          sparse-checkout: |
+            film/episodes
+            film/public/vo
+      - uses: actions/setup-node@v4
+        with: {node-version: 22, cache: npm}
+      - run: npm ci --no-audit --no-fund
+      - env: {ID: "${{ inputs.id }}", T: "${{ inputs.times }}"}
+        run: |
+          mkdir -p public/vo out && cp private/film/public/vo/$ID.mp3 private/film/public/vo/$ID.words.json public/vo/
+          npx remotion bundle src/index.ts --out-dir=build >/dev/null
+          P="{\"id\":\"$ID\",\"words\":[],\"hook\":\"HOOK TEXT\",\"n\":1,\"muted\":true}"
+          i=0
+          for t in $T; do
+            f=$(python3 -c "print(int($t*30))")
+            npx remotion still build Episode out/$(printf %02d $i)_$t.jpg --frame=$f --props="$P" --scale=0.5 --gl=swangle --timeout=900000 2>&1 | tail -2 &
+            i=$((i+1)); if [ $((i % 4)) = 0 ]; then wait; fi
+          done; wait
+          ls out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "stills-${{ inputs.id }}", path: out/, retention-days: 7}
