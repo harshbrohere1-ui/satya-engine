@@ -135,3 +135,34 @@ export const REKHA = {
     seed: 121,
   },
 } satisfies CharacterSpec;
+
+export const PANDEY = {
+  height: 1.66,
+  build: { torso: "barrel", torsoWidth: 1.12, torsoDepth: 1.1 },
+  look: {
+    skin: SKIN.tan,
+    outfit: "vest",
+    colors: { top: "#7a5a3a", inner: "#f4f0e6", bottom: "#f4f0e6", shoes: "#3a2a22", accent: "#c99f4b" },
+    hair: "sides",
+    hairColor: HAIR.black,
+    hat: "flat",
+    hatColor: "#f4f0e6",
+    mustache: true,
+    face: { nose: "hook", blush: 0.2, brow: 1.3, eyeColor: "#2a1d1a" },
+    seed: 141,
+  },
+} satisfies CharacterSpec;
+
+export const MUMMY = {
+  height: 1.6,
+  build: { torso: "pear", torsoWidth: 1.0 },
+  look: {
+    skin: SKIN.medium,
+    outfit: "apron",
+    colors: { top: "#c8452e", inner: "#d6a137", bottom: "#c8452e", shoes: "#5a3a2b", accent: "#d6a137" },
+    hair: "bun",
+    hairColor: HAIR.black,
+    face: { nose: "button", blush: 0.3, lash: true, eyeColor: "#2a1d1a" },
+    seed: 151,
+  },
+} satisfies CharacterSpec;

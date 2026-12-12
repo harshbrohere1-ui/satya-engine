@@ -483,6 +483,7 @@ export type ScreenSpec = {
   box?: { text: string; sub?: string; color?: string };
   stamp?: string;
   foot?: string;
+  qr?: boolean;
 };
 const THEMES = { light: ["#f2f4f8", "#1a1a22"], dark: ["#14223a", "#ffffff"], red: ["#2a1010", "#ffffff"], green: ["#14331f", "#ffffff"], chat: ["#e8ddd0", "#1a1a22"] } as const;
 const drawSpec = (g: CanvasRenderingContext2D, sp: ScreenSpec) => {
@@ -499,6 +500,18 @@ const drawSpec = (g: CanvasRenderingContext2D, sp: ScreenSpec) => {
   if (sp.avatar) {
     avatar(g, W / 2, y + 110, 110, sp.avatar);
     y += 260;
+  }
+  if (sp.qr) {
+    g.fillStyle = "#ffffff";
+    g.fillRect(W / 2 - 150, y - 20, 300, 300);
+    g.fillStyle = "#1a1a22";
+    for (let i = 0; i < 21; i++)
+      for (let j = 0; j < 21; j++) {
+        const corner = (i < 7 && j < 7) || (i > 13 && j < 7) || (i < 7 && j > 13);
+        const on = corner ? (i % 6 === 0 || j % 6 === 0 || (i % 7 > 1 && i % 7 < 5 && j % 7 > 1 && j % 7 < 5)) : Math.sin(i * 12.9898 + j * 78.233) * 43758.5453 % 1 > 0.5;
+        if (on) g.fillRect(W / 2 - 136 + i * 13, y - 6 + j * 13, 13, 13);
+      }
+    y += 320;
   }
   for (const [s, px, col] of sp.lines ?? []) {
     if (sp.theme === "chat") {
