@@ -166,3 +166,18 @@ export const MUMMY = {
     seed: 151,
   },
 } satisfies CharacterSpec;
+
+export const SURESH = {
+  height: 1.68,
+  build: { torso: "pear", torsoWidth: 1.05, stoop: 7 },
+  look: {
+    skin: SKIN.medium,
+    outfit: "sweater",
+    colors: { top: "#7c9868", inner: "#efe6d2", bottom: "#6b4b3b", shoes: "#3a2a22", accent: "#e8d6a8" },
+    hair: "sides",
+    hairColor: HAIR.snow,
+    glasses: true,
+    face: { nose: "hook", blush: 0.18, lines: true, brow: 1.2, eyeColor: "#2a1d1a" },
+    seed: 161,
+  },
+} satisfies CharacterSpec;

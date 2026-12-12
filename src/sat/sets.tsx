@@ -307,3 +307,49 @@ export const FakeStation: React.FC = () => (
     <M g={boxG(0.06, 0.06, 2.0)} c="#2a2a2a" tex="metal" p={[-2.0, 0.03, 0.4]} />
   </group>
 );
+
+/** a busy market lane (day): stalls with awnings both sides, crates of fruit, a scooter, hanging lights. Hero ground at z≈-2. */
+export const Market: React.FC<{ sign?: string; lamp?: number }> = ({ sign = "सब्ज़ी मंडी", lamp = 0 }) => (
+  <group>
+    <M g={boxG(60, 0.2, 60)} c="#8a8290" tex="stone" ts={1.5} p={[0, -0.1, 0]} cast={false} />
+    {[-1, 1].map((side) =>
+      [0, 1, 2].map((i) => {
+        const x = side * 2.6;
+        const z = -1.5 - i * 2.6;
+        const cols = ["#c83a3a", "#3a8a5a", "#e8a030", "#3d5fbf", "#c8452e", "#7c9868"];
+        const col = cols[(i * 2 + (side > 0 ? 1 : 0)) % cols.length];
+        return (
+          <group key={`${side}${i}`} position={[x, 0, z]} rotation={[0, side > 0 ? -PI / 2 : PI / 2, 0]}>
+            <M g={boxG(2.2, 2.6, 0.1)} c="#e8dcc8" tex="plaster" p={[0, 1.3, -0.9]} />
+            <M g={boxG(2.0, 0.8, 0.8)} c="#8a5a32" tex="planks" p={[0, 0.4, -0.3]} />
+            {[-0.6, 0, 0.6].map((dx, k) => (
+              <M key={k} g={sphG(0.22, 12)} c={["#e8452e", "#f0d040", "#5aa04a"][(k + i) % 3]} p={[dx, 0.92, -0.3]} s={[1, 0.6, 1]} />
+            ))}
+            {Array.from({ length: 6 }, (_, k) => (
+              <M key={k} g={boxG(2.2 / 6, 0.04, 1.0)} c={k % 2 ? "#f4ead6" : col} tex="fabric" p={[-1.1 + (k + 0.5) * (2.2 / 6), 2.3, 0.1]} r={[0.35, 0, 0]} />
+            ))}
+            <mesh geometry={sphG(0.06, 10)} material={coreMat("#ffd890", 0.5 + 0.5 * lamp)} position={[0, 2.1, 0.3]} />
+          </group>
+        );
+      }),
+    )}
+    <Label text={sign} p={[0, 3.2, -8.5]} w={2.6} h={0.5} fg="#ffffff" bg="#c8302a" font={0.6} />
+    <M g={boxG(5.6, 0.12, 0.12)} c="#3a3a48" tex="metal" p={[0, 3.6, -8.5]} />
+    {/* scooter */}
+    <group position={[1.3, 0, -4.5]} rotation={[0, 0.3, 0]}>
+      <M g={boxG(0.35, 0.45, 1.2)} c="#3d8ad0" tex="metal" p={[0, 0.5, 0]} />
+      {[-0.5, 0.5].map((z) => <M key={z} g={cylG(0.22, 0.22, 0.1, 18)} c="#1a1a22" p={[0, 0.22, z]} r={[0, 0, PI / 2]} />)}
+      <M g={cylG(0.02, 0.02, 0.6, 8)} c="#c8ccd4" tex="metal" p={[0, 1.0, 0.55]} r={[0, 0, PI / 2]} />
+    </group>
+    <Crate p={[-1.4, 0, -3.2]} s={0.5} yaw={0.3} />
+    <Crate p={[-1.2, 0, -3.8]} s={0.4} yaw={-0.2} />
+    {lamp ? <pointLight position={[0, 2.5, -3]} color="#ffb860" intensity={5 * lamp} distance={9} decay={2} /> : null}
+  </group>
+);
+
+export const Crate: React.FC<{ p: V3; s?: number; yaw?: number }> = ({ p, s = 0.6, yaw = 0 }) => (
+  <group position={p} rotation={[0, yaw, 0]}>
+    <M g={boxG(s, s, s)} c="#c8945a" tex="planks" p={[0, s / 2, 0]} />
+    <M g={boxG(s + 0.02, 0.06, s + 0.02)} c="#8a5a32" p={[0, s * 0.82, 0]} />
+  </group>
+);

@@ -167,10 +167,13 @@ export const charShot = (o: {
 const YP: V3 = [0, 0, -1.3];
 const yh = headAt(YADAV, YP);
 /** Inspector Yadav at his desk, talking (the lesson) */
-export const yadavShot = (o: { at: string; beats?: Beats; tag?: string; guest?: CharacterSpec; close?: boolean; notes?: [string, string][] }): ShotDef => ({
+const hash = (s: string) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+/** three setups so the lesson never looks the same twice in a row: low 3/4, over the guest's shoulder, high wide */
+const YCAMS = [aim([-0.6, 1.45, 1.5], yh, 46, 0.38), aim([0.95, 1.55, 0.9], yh, 40, 0.38), aim([-1.3, 1.1, 1.0], yh, 44, 0.34)];
+export const yadavShot = (o: { at: string; beats?: Beats; tag?: string; guest?: CharacterSpec; close?: boolean; notes?: [string, string][]; v?: number }): ShotDef => ({
   at: o.at,
   mood: "day",
-  cam: o.close ? aim([0.6, 1.5, 0.2], yh, 40, 0.38) : aim([-0.6, 1.45, 1.5], yh, 46, 0.38),
+  cam: o.close ? aim([0.6, 1.5, 0.2], yh, 40, 0.38) : YCAMS[(o.v ?? hash(o.at + (o.tag ?? ""))) % 3],
   beats: o.beats ?? [[o.at, "PUSH", { frac: 0.14, dur: 0.8 }]],
   focus: yh,
   blur: 1.6,
