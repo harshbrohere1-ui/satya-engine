@@ -40,27 +40,27 @@ type Screen = ScreenKind | ScreenSpec;
 /** a phone insert: the phone held up in a set, the lens close on the screen, the set soft behind */
 export type Holder = { spec: CharacterSpec; p?: V3; yaw?: number; face?: Face | ((c: ShotCtx) => Face); side?: 1 | -1 };
 const screenNode = (sc: Screen, st: number, p: V3, r: V3) => (typeof sc === "string" ? <Phone3D p={p} r={r} screen={sc} state={st} light={1.0} /> : <Phone3D p={p} r={r} spec={sc} light={1.0} />);
-/** over-the-shoulder: the holder's head and shoulder soft in the foreground, the phone sharp in the hand */
+/** the holder shows the phone to the viewer: phone big and sharp in the hand, the face soft above it.
+ * (true over-the-shoulder kept putting the lens inside the head or behind the arm once the camera moved) */
 const otsShot = (o: { at: string; set: (c: ShotCtx) => React.ReactNode; screen: Screen | ((c: ShotCtx) => Screen); state?: number | ((c: ShotCtx) => number); mood?: string; beats?: Beats; tag?: string; notes?: [string, string][]; holder: Holder }): ShotDef => {
   const hd = o.holder;
   const p = hd.p ?? [0, 0, 0.2];
   const yaw = hd.yaw ?? 0;
   const k = hd.side ?? 1;
-  const h = holdInFront({ position: p, yaw, height: hd.spec.height, side: "R", forward: 0.26, up: 0.56, out: 0.02, build: hd.spec.build });
-  const ph: V3 = [h.hand[0], h.hand[1] + 0.05, h.hand[2]];
-  const head = headAt(hd.spec, p);
+  const h = holdInFront({ position: p, yaw, height: hd.spec.height, side: "R", forward: 0.3, up: 0.5, out: 0.06, build: hd.spec.build });
+  const ph: V3 = [h.hand[0], h.hand[1] + 0.06, h.hand[2]];
   const f: V3 = [Math.sin(yaw), 0, Math.cos(yaw)];
   const r: V3 = [Math.cos(yaw), 0, -Math.sin(yaw)];
-  // above the shoulder, looking down at the phone: the arm stays below the line of sight, the head beside the lens (behind it filled the frame once the camera moved; at cheek height the arm hid the phone)
-  const from: V3 = [head[0] - f[0] * 0.14 + r[0] * 0.3 * k, head[1] + 0.12, head[2] - f[2] * 0.14 + r[2] * 0.3 * k];
+  const from: V3 = [ph[0] + f[0] * 0.62 + r[0] * 0.16 * k, ph[1] + 0.1, ph[2] + f[2] * 0.62 + r[2] * 0.16 * k];
+  const look: V3 = [ph[0], ph[1] + 0.12, ph[2]];
   return {
     at: o.at,
     mood: o.mood ?? "lamp",
-    cam: { pos: from, look: ph, fov: 34, roll: 0 },
+    cam: { pos: from, look, fov: 40, roll: 0 },
     beats: o.beats ?? [[o.at, "PUSH", { frac: 0.12 }]],
     focus: ph,
-    blur: 3.0,
-    minView: 0.3,
+    blur: 2.2,
+    minView: 0.34,
     tag: o.tag,
     notes: o.notes,
     scene: (c) => {
@@ -69,9 +69,9 @@ const otsShot = (o: { at: string; set: (c: ShotCtx) => React.ReactNode; screen: 
       return (
         <>
           {o.set(c)}
-          <Character3D {...hd.spec} position={p} yaw={yaw} t={c.t} face={(typeof hd.face === "function" ? hd.face(c) : hd.face) ?? { eyes: "open", mouth: "flat", brows: "raised" }} pose={{ ...h.pose, headNod: 14 }} />
-          <group position={ph} rotation={[0, yaw + PI, 0]}>
-            {screenNode(sc, st, [0, 0, 0], [-0.55, 0, 0])}
+          <Character3D {...hd.spec} position={p} yaw={yaw} t={c.t} face={(typeof hd.face === "function" ? hd.face(c) : hd.face) ?? { eyes: "open", mouth: "flat", brows: "raised" }} pose={{ ...h.pose, headNod: 6 }} faceCamera={c.cam.pos} faceCameraAmount={0.25} />
+          <group position={ph} rotation={[0, yaw, 0]}>
+            {screenNode(sc, st, [0, 0, 0.012], [-0.12, 0, 0])}
           </group>
         </>
       );
