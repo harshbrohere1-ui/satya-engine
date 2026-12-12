@@ -172,7 +172,7 @@ const yh = headAt(YADAV, YP);
 /** Inspector Yadav at his desk, talking (the lesson) */
 const hash = (s: string) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
 /** three setups so the lesson never looks the same twice in a row: low 3/4, over the guest's shoulder, high wide */
-const YCAMS = [aim([-0.6, 1.45, 1.5], yh, 46, 0.38), aim([1.4, 1.62, 1.4], yh, 34, 0.38), aim([-1.3, 1.1, 1.0], yh, 44, 0.34)];
+const YCAMS = [aim([-0.6, 1.45, 1.5], yh, 46, 0.38), aim([0.55, 2.05, 1.3], yh, 40, 0.36), aim([-1.3, 1.1, 1.0], yh, 44, 0.34)];
 export const yadavShot = (o: { at: string; beats?: Beats; tag?: string; guest?: CharacterSpec; close?: boolean; notes?: [string, string][]; v?: number }): ShotDef => ({
   at: o.at,
   mood: "day",
@@ -187,7 +187,7 @@ export const yadavShot = (o: { at: string; beats?: Beats; tag?: string; guest?: 
     <>
       <CyberCell t={c.t} />
       <Character3D {...YADAV} position={YP} yaw={0.1} t={c.t} face={{ eyes: "open", mouth: talk(c.t), brows: "angry" }} pose={{ armL: [12, 20], armR: [70 + Math.sin(c.t * 2) * 8, 40], armRFwd: 50 }} faceCamera={c.cam.pos} faceCameraAmount={0.3} />
-      {o.guest ? <Character3D {...o.guest} position={[0.75, 0, 0.6]} yaw={PI + 0.5} t={c.t} face={{ eyes: "open", mouth: "flat" }} pose={{ armL: [10, 20], armR: [10, 20] }} /> : null}
+      {o.guest ? <Character3D {...o.guest} position={[1.05, 0, 0.55]} yaw={PI + 0.6} t={c.t} face={{ eyes: "open", mouth: "flat" }} pose={{ armL: [10, 20], armR: [10, 20] }} /> : null}
     </>
   ),
 });

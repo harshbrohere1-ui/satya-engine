@@ -23,7 +23,8 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - env: {ID: "${{ inputs.id }}", T: "${{ inputs.times }}"}
         run: |
-          mkdir -p public/vo out && cp private/film/public/vo/$ID.mp3 private/film/public/vo/$ID.words.json public/vo/
+          mkdir -p public/vo public/episodes out && cp private/film/public/vo/$ID.mp3 private/film/public/vo/$ID.words.json public/vo/
+          python3 -c "import json,glob,os; I=os.environ['ID']; [json.dump(e,open(f'public/episodes/{I}.json','w'),ensure_ascii=False) for e in (json.load(open(p)) for p in glob.glob('private/film/episodes/ep*.json')) if e.get('id')==I]"
           npx remotion bundle src/index.ts --out-dir=build >/dev/null
           P="{\"id\":\"$ID\",\"words\":[],\"hook\":\"\",\"n\":0,\"muted\":true}"
           i=0

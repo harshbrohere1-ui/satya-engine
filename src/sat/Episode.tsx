@@ -59,12 +59,13 @@ export const calcEpisode: CalculateMetadataFunction<EpisodeProps> = async ({ pro
   if (!hook) {
     try {
       const ep = await (await fetch(staticFile(`episodes/${props.id}.json`))).json();
-      hook = ep.hook;
-      n = ep.n;
+      hook = ep.hook ?? "";
+      n = Number(ep.n) || n;
     } catch {
       hook = "";
     }
   }
+  if (!n) n = parseInt(props.id.slice(2, 4), 10) || 0;
   const dur = words[words.length - 1].e + TAIL;
   return { durationInFrames: Math.ceil(dur * FPS), props: { ...props, words, hook, n } };
 };
