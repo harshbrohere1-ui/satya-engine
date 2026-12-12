@@ -47,22 +47,22 @@ const otsShot = (o: { at: string; set: (c: ShotCtx) => React.ReactNode; screen: 
   const p = hd.p ?? [0, 0, 0.2];
   const yaw = hd.yaw ?? 0;
   const k = hd.side ?? 1;
-  // phone held at the chest centre-line, the lens close in front of it with a wide lens: phone big in the lower frame,
-  // the whole face above it (perspective does the work; a far lens made the phone unreadable, a near one cut the face)
-  const h = holdInFront({ position: p, yaw, height: hd.spec.height, side: "R", forward: 0.3, up: 0.52, out: -0.13, build: hd.spec.build });
+  // hand insert: the phone in the hand fills the upper frame (readable, above the captions), the body soft behind it,
+  // the head kept fully out of frame. (Over-the-shoulder clipped the head; framing face + phone made the phone tiny.)
+  const h = holdInFront({ position: p, yaw, height: hd.spec.height, side: "R", forward: 0.3, up: 0.5, out: -0.1, build: hd.spec.build });
   const ph: V3 = [h.hand[0], h.hand[1] + 0.06, h.hand[2]];
   const f: V3 = [Math.sin(yaw), 0, Math.cos(yaw)];
   const r: V3 = [Math.cos(yaw), 0, -Math.sin(yaw)];
-  const from: V3 = [ph[0] + f[0] * 0.66 + r[0] * 0.07 * k, ph[1] + 0.1, ph[2] + f[2] * 0.66 + r[2] * 0.07 * k];
-  const look: V3 = [ph[0], ph[1] + 0.17, ph[2]];
+  const from: V3 = [ph[0] + f[0] * 0.46 + r[0] * 0.08 * k, ph[1] - 0.01, ph[2] + f[2] * 0.46 + r[2] * 0.08 * k];
+  const look: V3 = [ph[0], ph[1] - 0.045, ph[2]];
   return {
     at: o.at,
     mood: o.mood ?? "lamp",
-    cam: { pos: from, look, fov: 50, roll: 0 },
+    cam: { pos: from, look, fov: 34, roll: 0 },
     beats: o.beats ?? [[o.at, "PUSH", { frac: 0.08 }]],
-    focus: look,
-    blur: 1.2,
-    minView: 0.5,
+    focus: ph,
+    blur: 2.6,
+    minView: 0.24,
     tag: o.tag,
     notes: o.notes,
     scene: (c) => {
@@ -73,7 +73,7 @@ const otsShot = (o: { at: string; set: (c: ShotCtx) => React.ReactNode; screen: 
           {o.set(c)}
           <Character3D {...hd.spec} position={p} yaw={yaw} t={c.t} face={(typeof hd.face === "function" ? hd.face(c) : hd.face) ?? { eyes: "open", mouth: "flat", brows: "raised" }} pose={{ ...h.pose, headNod: 6 }} faceCamera={c.cam.pos} faceCameraAmount={0.25} />
           <group position={ph} rotation={[0, yaw, 0]}>
-            {screenNode(sc, st, [0, 0, 0.012], [-0.12, 0, 0])}
+            {screenNode(sc, st, [0, 0, 0.012], [-0.06, 0, 0])}
           </group>
         </>
       );
