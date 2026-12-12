@@ -38,7 +38,47 @@ export const OnCall: React.FC<{ spec: CharacterSpec; p: V3; yaw: number; t: numb
 const IP: V3 = [0.2, 1.25, 0.6];
 type Screen = ScreenKind | ScreenSpec;
 /** a phone insert: the phone held up in a set, the lens close on the screen, the set soft behind */
-export const phoneShot = (o: { at: string; set: (c: ShotCtx) => React.ReactNode; screen: Screen | ((c: ShotCtx) => Screen); state?: number | ((c: ShotCtx) => number); mood?: string; beats?: Beats; tag?: string; notes?: [string, string][]; yaw?: number; p?: V3 }): ShotDef => {
+export type Holder = { spec: CharacterSpec; p?: V3; yaw?: number; face?: Face; side?: 1 | -1 };
+const screenNode = (sc: Screen, st: number, p: V3, r: V3) => (typeof sc === "string" ? <Phone3D p={p} r={r} screen={sc} state={st} light={1.0} /> : <Phone3D p={p} r={r} spec={sc} light={1.0} />);
+/** over-the-shoulder: the holder's head and shoulder soft in the foreground, the phone sharp in the hand */
+const otsShot = (o: { at: string; set: (c: ShotCtx) => React.ReactNode; screen: Screen | ((c: ShotCtx) => Screen); state?: number | ((c: ShotCtx) => number); mood?: string; beats?: Beats; tag?: string; notes?: [string, string][]; holder: Holder }): ShotDef => {
+  const hd = o.holder;
+  const p = hd.p ?? [0, 0, 0.2];
+  const yaw = hd.yaw ?? 0;
+  const k = hd.side ?? 1;
+  const h = holdInFront({ position: p, yaw, height: hd.spec.height, side: "R", forward: 0.26, up: 0.56, out: 0.02, build: hd.spec.build });
+  const ph: V3 = [h.hand[0], h.hand[1] + 0.05, h.hand[2]];
+  const head = headAt(hd.spec, p);
+  const f: V3 = [Math.sin(yaw), 0, Math.cos(yaw)];
+  const r: V3 = [Math.cos(yaw), 0, -Math.sin(yaw)];
+  const from: V3 = [head[0] - f[0] * 0.24 + r[0] * 0.17 * k, head[1] + 0.05, head[2] - f[2] * 0.24 + r[2] * 0.17 * k];
+  return {
+    at: o.at,
+    mood: o.mood ?? "lamp",
+    cam: { pos: from, look: ph, fov: 32, roll: 0 },
+    beats: o.beats ?? [[o.at, "PUSH", { frac: 0.12 }]],
+    focus: ph,
+    blur: 3.0,
+    minView: 0.26,
+    tag: o.tag,
+    notes: o.notes,
+    scene: (c) => {
+      const sc = typeof o.screen === "function" ? o.screen(c) : o.screen;
+      const st = typeof o.state === "function" ? o.state(c) : o.state ?? 0;
+      return (
+        <>
+          {o.set(c)}
+          <Character3D {...hd.spec} position={p} yaw={yaw} t={c.t} face={hd.face ?? { eyes: "open", mouth: "flat", brows: "raised" }} pose={{ ...h.pose, headNod: 14 }} />
+          <group position={ph} rotation={[0, yaw + PI, 0]}>
+            {screenNode(sc, st, [0, 0, 0], [-0.55, 0, 0])}
+          </group>
+        </>
+      );
+    },
+  };
+};
+export const phoneShot = (o: { at: string; set: (c: ShotCtx) => React.ReactNode; screen: Screen | ((c: ShotCtx) => Screen); state?: number | ((c: ShotCtx) => number); mood?: string; beats?: Beats; tag?: string; notes?: [string, string][]; yaw?: number; p?: V3; holder?: Holder }): ShotDef => {
+  if (o.holder) return otsShot({ ...o, holder: o.holder });
   const p = o.p ?? IP;
   const yaw = o.yaw ?? 0;
   return {
@@ -150,11 +190,11 @@ export const yadavShot = (o: { at: string; beats?: Beats; tag?: string; guest?: 
 export const boardShot = (o: { at: string; beats?: Beats }): ShotDef => ({
   at: o.at,
   mood: "day",
-  cam: aim([0.35, 1.75, -0.6], [0, 1.87, -2.4], 46, 0.45),
-  beats: o.beats ?? [[o.at, "PUSH", { frac: 0.15 }]],
+  cam: aim([0.55, 1.65, 0.4], [0, 1.85, -2.4], 46, 0.42),
+  beats: o.beats ?? [[o.at, "PUSH", { frac: 0.1 }]],
   focus: [0, 1.87, -2.4],
   blur: 1.2,
-  minView: 0.8,
+  minView: 1.6,
   scene: (c) => (
     <>
       <CyberCell t={c.t} />

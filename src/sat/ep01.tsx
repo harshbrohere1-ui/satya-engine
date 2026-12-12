@@ -10,6 +10,7 @@ import type { Plan, ShotCtx } from "./Episode";
 import { ChawlRoom, Corridor, Counter, CyberCell, Note500, Phone3D, Ward } from "./sets";
 import type { ScreenKind } from "./screens";
 import { Label } from "../inkbeat/core/kit";
+import { phoneShot } from "./shots";
 
 const PI = Math.PI;
 type Spec = typeof RAVI | typeof MAA | typeof YADAV | typeof PINKY | typeof SHARMA | typeof CLERK;
@@ -66,8 +67,8 @@ export const EP01: Plan = {
       at: "उसके",
       mood: "night",
       sky: true,
-      cam: aim([-3.0, 1.45, 0.6], [-1.6, 1.35, -2.6], 46, 0.38),
-      beats: [["उसके", "DOLLY_R", { side: 3.4, dur: 1.5 }], ["फ़ोन", "PUSH", { frac: 0.1 }]],
+      cam: aim([-2.7, 1.5, -0.7], [-1.6, 1.35, -2.6], 44, 0.38),
+      beats: [["उसके", "DOLLY_R", { side: 3.2, dur: 1.6 }], ["फ़ोन", "PUSH", { frac: 0.1 }]],
       focus: [0, 1.4, -2.6],
       blur: 1.2,
       notes: [["सारे", "रवि ने लोन लिया है ⚠"], ["फ़ोन", "रवि की फ़ोटो देखी?"]],
@@ -122,7 +123,7 @@ export const EP01: Plan = {
     {
       at: "सात",
       mood: "cold",
-      cam: aim([1.0, 2.0, 1.2], [-0.1, 1.05, -0.7], 44, 0.42),
+      cam: aim([0.55, 1.75, 1.35], [-0.2, 1.15, -0.8], 46, 0.42),
       beats: [["सात", "CRANE_DOWN", { up: 0.6, dur: 1.0 }], ["अस्पताल", "PUSH", { frac: 0.18 }]],
       focus: [0.4, 1.3, -0.5],
       blur: 1.4,
@@ -131,10 +132,10 @@ export const EP01: Plan = {
       scene: (c) => (
         <>
           <Ward t={c.t} />
-          <group position={MAA_FEET} rotation={[-PI / 2 + 0.3, 0, 0]}>
+          <group position={MAA_FEET} rotation={[-PI / 2 + 0.5, 0, 0]}>
             <Character3D {...MAA} position={[0, 0, 0]} yaw={0} t={c.t} face={{ eyes: "half", mouth: "flat", brows: "worried" }} pose={{ armL: [8, 20], armR: [8, 20] }} />
           </group>
-          <group position={MAA_FEET} rotation={[-PI / 2 + 0.3, 0, 0]}>
+          <group position={MAA_FEET} rotation={[-PI / 2 + 0.5, 0, 0]}>
             <mesh position={[0, 0.42, 0.1]}>
               <boxGeometry args={[0.7, 0.95, 0.22]} />
               <meshToonMaterial color="#7ab0c8" />
@@ -177,21 +178,8 @@ export const EP01: Plan = {
         </>
       ),
     },
-    // 13.61 — insert: the SMS ad
-    {
-      at: "बिना",
-      mood: "night",
-      cam: insertCam([0.2, 1.25, -0.3]),
-      beats: [["बिना", "PUSH", { frac: 0.12 }], ["पाँच#2", "PUNCH", { frac: 0.1 }], ["लोन", "PUNCH", { frac: 0.1 }]],
-      focus: [0.2, 1.25, -0.3],
-      blur: 3.0,
-      scene: (c) => (
-        <>
-          <Corridor />
-          {insert("sms", c.t > c.at("लोन") ? 1 : 0, [0.2, 1.25, -0.3])}
-        </>
-      ),
-    },
+    // 13.61 — over the shoulder: the SMS ad
+    phoneShot({ at: "बिना", mood: "night", set: () => <Corridor />, holder: { spec: RAVI, p: [0.2, 0, -0.6], yaw: 0.2, face: { eyes: "wide", mouth: "o", brows: "raised" } }, screen: "sms", state: (c) => (c.t > c.at("लोन") ? 1 : 0), beats: [["बिना", "PUSH", { frac: 0.12 }], ["पाँच#2", "PUNCH", { frac: 0.1 }], ["लोन", "PUNCH", { frac: 0.1 }]] }),
     // 15.86 — Ravi downloads (hopeful)
     {
       at: "रवि#3",
@@ -224,21 +212,8 @@ export const EP01: Plan = {
         </>
       ),
     },
-    // 21.29 — money arrives: ₹3,500 credited
-    {
-      at: "पैसे#2",
-      mood: "night",
-      cam: insertCam([0.2, 1.25, -0.3], -0.15),
-      beats: [["पैसे#2", "PUSH", { frac: 0.14 }], ["नहीं", "ORBIT_R", { deg: 12 }]],
-      focus: [0.2, 1.25, -0.3],
-      blur: 3.0,
-      scene: () => (
-        <>
-          <Corridor />
-          {insert("credit", 0, [0.2, 1.25, -0.3], -0.15)}
-        </>
-      ),
-    },
+    // 21.29 — over the shoulder: ₹3,500 credited
+    phoneShot({ at: "पैसे#2", mood: "night", set: () => <Corridor />, holder: { spec: RAVI, p: [0.2, 0, -0.6], yaw: -0.2, side: -1, face: { eyes: "open", mouth: "smile", brows: "raised" } }, screen: "credit", beats: [["पैसे#2", "PUSH", { frac: 0.14 }], ["नहीं", "ORBIT_R", { deg: 12 }]] }),
     // 23.31 — Ravi frowns: only 3,500
     {
       at: "सिर्फ़#2",
@@ -381,7 +356,8 @@ export const EP01: Plan = {
     {
       at: "उन्नीस",
       mood: "day",
-      cam: aim([0.35, 1.75, -0.6], [0, 1.87, -2.4], 46, 0.45),
+      cam: aim([0.55, 1.65, 0.4], [0, 1.85, -2.4], 46, 0.42),
+      minView: 1.6,
       beats: [["उन्नीस", "PUSH", { frac: 0.2, dur: 0.6 }], ["तीस", "PUNCH", { frac: 0.12 }], ["शिकायत", "DOLLY_L", { side: 0.3 }]],
       focus: [0, 1.87, -2.4],
       blur: 1.2,

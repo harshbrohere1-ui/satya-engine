@@ -70,7 +70,7 @@ export const calcEpisode: CalculateMetadataFunction<EpisodeProps> = async ({ pro
 };
 
 /** a gentle move every ~1.2 s between the planned beats (snapped to the nearest word onset) */
-const AUTO: [string, Record<string, number>][] = [["ORBIT_L", { deg: 8 }], ["PUSH", { frac: 0.05 }], ["ORBIT_R", { deg: 8 }], ["CRANE_UP", { up: 0.06 }], ["DOLLY_L", { side: 0.07 }], ["PUSH", { frac: 0.05 }], ["DOLLY_R", { side: 0.07 }], ["CRANE_DOWN", { up: 0.06 }]];
+const AUTO: [string, Record<string, number>][] = [["ORBIT_L", { deg: 15 }], ["PUSH", { frac: 0.1 }], ["ORBIT_R", { deg: 15 }], ["CRANE_UP", { up: 0.14 }], ["DOLLY_L", { side: 0.14 }], ["PUSH", { frac: 0.09 }], ["DOLLY_R", { side: 0.14 }], ["CRANE_DOWN", { up: 0.12 }]];
 const GAP = 1.2;
 const fillBeats = (planned: Beat[], prms: (BeatPrm | undefined)[], start: number, end: number, words: W[]) => {
   const items = planned.map((b, i) => ({ b, p: prms[i] })).filter((x) => x.b.move !== "SHAKE");
@@ -118,7 +118,7 @@ const guard = <T extends C>(p: T, subject: V3 | undefined, minView: number): T =
   const s = vsub(subject, pos);
   const cos = (v[0] * s[0] + v[1] * s[1] + v[2] * s[2]) / (vlen(v) * vlen(s) || 1);
   const ang = Math.acos(Math.min(1, Math.max(-1, cos)));
-  const lim = half * 0.45;
+  const lim = half * 0.33;
   let look = p.look;
   if (ang > lim) {
     const u = (ang - lim) / ang;
@@ -231,7 +231,7 @@ export const Episode: React.FC<EpisodeProps> = ({ id, words, hook, n, muted }) =
   const planned: Beat[] = (s.beats ?? []).map(([a, move]) => ({ t: Math.max(start, at(a) - 0.2), move, dur: 0.63 }));
   const { beats, prms } = fillBeats(planned, (s.beats ?? []).map((b) => b[2]), start, end, words);
   const focus0 = typeof s.focus === "function" ? s.focus({ t, at, start, cam: base }) : s.focus;
-  const p = guard(poseAt(base, beats, start, t, prms), s.lightAt ?? focus0, s.minView ?? (s.lightAt ? 0.85 : 0.2));
+  const p = guard(poseAt(base, beats, start, t, prms), s.lightAt ?? focus0, s.minView ?? (s.lightAt ? 1.3 : 0.22));
   const cam = withShake(p, p.shake);
   const ctx: ShotCtx = { t, at, start, cam };
   const m = moodOf(s.mood);

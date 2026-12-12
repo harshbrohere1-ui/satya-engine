@@ -19,8 +19,8 @@ const mix = (a: V3, b: V3, u: number): V3 => [a[0] + (b[0] - a[0]) * u, a[1] + (
 const rotY = (v: V3, a: number): V3 => [v[0] * Math.cos(a) + v[2] * Math.sin(a), v[1], -v[0] * Math.sin(a) + v[2] * Math.cos(a)];
 
 export const FPS = 30;
-export const DRIFT = 0.03;
-export const ARC = 3; // deg/s (between moves the camera keeps ~1/3 of peak speed)
+export const DRIFT = 0.045;
+export const ARC = 5; // deg/s (between moves the camera keeps ~1/3 of peak speed)
 
 const moveAt = (m: string, p0: Pose, u: number, prm: BeatPrm): Pose => {
   if (prm.to) {
