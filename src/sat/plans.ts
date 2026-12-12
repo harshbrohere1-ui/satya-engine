@@ -29,5 +29,9 @@ import { EP27 } from "./ep27";
 import { EP28 } from "./ep28";
 import { EP29 } from "./ep29";
 import { EP30 } from "./ep30";
+import { EP31 } from "./ep31";
+import { EP32 } from "./ep32";
+import { EP33 } from "./ep33";
+import { EP34 } from "./ep34";
 
-export const PLANS: Record<string, Plan> = { ep01_loan_app: EP01, ep02_emergency_fund: EP02, ep03_kyc_call: EP03, ep04_upi_collect: EP04, ep05_digital_arrest: EP05, ep06_gift_customs: EP06, ep07_fake_job: EP07, ep08_lottery_gift: EP08, ep09_minimum_due: EP09, ep10_qr_receive: EP10, ep11_task_scam: EP11, ep12_electricity_bill: EP12, ep13_screen_share: EP13, ep14_fake_sale_site: EP14, ep15_new_year_rule: EP15, ep16_50_30_20: EP16, ep17_army_buyer: EP17, ep18_chit_fund: EP18, ep19_sim_swap: EP19, ep20_fake_customer_care: EP20, ep21_double_money: EP21, ep22_hacked_friend: EP22, ep23_emi_trap: EP23, ep24_reward_points: EP24, ep25_trading_tips: EP25, ep26_rent_deposit: EP26, ep27_voice_clone: EP27, ep28_donation_scam: EP28, ep29_insurance_missell: EP29, ep30_chai_compounding: EP30 };
+export const PLANS: Record<string, Plan> = { ep01_loan_app: EP01, ep02_emergency_fund: EP02, ep03_kyc_call: EP03, ep04_upi_collect: EP04, ep05_digital_arrest: EP05, ep06_gift_customs: EP06, ep07_fake_job: EP07, ep08_lottery_gift: EP08, ep09_minimum_due: EP09, ep10_qr_receive: EP10, ep11_task_scam: EP11, ep12_electricity_bill: EP12, ep13_screen_share: EP13, ep14_fake_sale_site: EP14, ep15_new_year_rule: EP15, ep16_50_30_20: EP16, ep17_army_buyer: EP17, ep18_chit_fund: EP18, ep19_sim_swap: EP19, ep20_fake_customer_care: EP20, ep21_double_money: EP21, ep22_hacked_friend: EP22, ep23_emi_trap: EP23, ep24_reward_points: EP24, ep25_trading_tips: EP25, ep26_rent_deposit: EP26, ep27_voice_clone: EP27, ep28_donation_scam: EP28, ep29_insurance_missell: EP29, ep30_chai_compounding: EP30, ep31_wrong_transfer: EP31, ep32_fake_scholarship: EP32, ep33_matrimonial: EP33, ep34_loan_file_charge: EP34 };
