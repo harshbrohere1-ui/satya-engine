@@ -181,3 +181,17 @@ export const SURESH = {
     seed: 161,
   },
 } satisfies CharacterSpec;
+
+export const SCAMMER = {
+  height: 1.74,
+  build: { torso: "block", torsoWidth: 1.0 },
+  look: {
+    skin: SKIN.medium,
+    outfit: "sweater",
+    colors: { top: "#2b2d35", inner: "#3b3d46", bottom: "#26232b", shoes: "#1a1a1a", accent: "#3b3d46" },
+    hair: "crop",
+    hairColor: HAIR.black,
+    face: { nose: "hook", brow: 1.4 },
+    seed: 81,
+  },
+} satisfies CharacterSpec;

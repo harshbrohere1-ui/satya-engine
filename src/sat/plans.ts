@@ -11,5 +11,7 @@ import { EP09 } from "./ep09";
 import { EP10 } from "./ep10";
 import { EP11 } from "./ep11";
 import { EP12 } from "./ep12";
+import { EP13 } from "./ep13";
+import { EP14 } from "./ep14";
 
-export const PLANS: Record<string, Plan> = { ep01_loan_app: EP01, ep02_emergency_fund: EP02, ep03_kyc_call: EP03, ep04_upi_collect: EP04, ep05_digital_arrest: EP05, ep06_gift_customs: EP06, ep07_fake_job: EP07, ep08_lottery_gift: EP08, ep09_minimum_due: EP09, ep10_qr_receive: EP10, ep11_task_scam: EP11, ep12_electricity_bill: EP12 };
+export const PLANS: Record<string, Plan> = { ep01_loan_app: EP01, ep02_emergency_fund: EP02, ep03_kyc_call: EP03, ep04_upi_collect: EP04, ep05_digital_arrest: EP05, ep06_gift_customs: EP06, ep07_fake_job: EP07, ep08_lottery_gift: EP08, ep09_minimum_due: EP09, ep10_qr_receive: EP10, ep11_task_scam: EP11, ep12_electricity_bill: EP12, ep13_screen_share: EP13, ep14_fake_sale_site: EP14 };
