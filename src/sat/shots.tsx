@@ -51,15 +51,16 @@ const otsShot = (o: { at: string; set: (c: ShotCtx) => React.ReactNode; screen: 
   const head = headAt(hd.spec, p);
   const f: V3 = [Math.sin(yaw), 0, Math.cos(yaw)];
   const r: V3 = [Math.cos(yaw), 0, -Math.sin(yaw)];
-  const from: V3 = [head[0] - f[0] * 0.24 + r[0] * 0.17 * k, head[1] + 0.05, head[2] - f[2] * 0.24 + r[2] * 0.17 * k];
+  // beside the head, at cheek height: the shoulder edges the frame, the head never fills it (the old spot sat inside the head once the camera moved)
+  const from: V3 = [head[0] - f[0] * 0.12 + r[0] * 0.42 * k, head[1] - 0.06, head[2] - f[2] * 0.12 + r[2] * 0.42 * k];
   return {
     at: o.at,
     mood: o.mood ?? "lamp",
-    cam: { pos: from, look: ph, fov: 32, roll: 0 },
+    cam: { pos: from, look: ph, fov: 34, roll: 0 },
     beats: o.beats ?? [[o.at, "PUSH", { frac: 0.12 }]],
     focus: ph,
     blur: 3.0,
-    minView: 0.26,
+    minView: 0.3,
     tag: o.tag,
     notes: o.notes,
     scene: (c) => {

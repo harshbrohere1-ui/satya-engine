@@ -25,7 +25,7 @@ jobs:
         run: |
           mkdir -p public/vo out && cp private/film/public/vo/$ID.mp3 private/film/public/vo/$ID.words.json public/vo/
           npx remotion bundle src/index.ts --out-dir=build >/dev/null
-          P="{\"id\":\"$ID\",\"words\":[],\"hook\":\"HOOK TEXT\",\"n\":1,\"muted\":true}"
+          P="{\"id\":\"$ID\",\"words\":[],\"hook\":\"\",\"n\":0,\"muted\":true}"
           i=0
           for t in $T; do
             f=$(python3 -c "print(int($t*30))")

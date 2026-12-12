@@ -181,8 +181,8 @@ const Hook: React.FC<{ text: string; t: number }> = ({ text, t }) => {
 const Tag: React.FC<{ text: string; age: number }> = ({ text, age }) => {
   const u = ease(clamp(age / 0.22));
   return (
-    <div style={{ position: "absolute", left: 0, right: 0, top: 330, display: "flex", justifyContent: "center", opacity: u }}>
-      <span style={{ fontFamily: FONT, fontWeight: 800, fontSize: 84, color: "#ffd34a", ...STROKE(14), transform: `translateY(${(1 - u) * -30}px)`, display: "inline-block" }}>{text}</span>
+    <div style={{ position: "absolute", left: 50, right: 50, top: 330, display: "flex", justifyContent: "center", textAlign: "center", opacity: u }}>
+      <span style={{ fontFamily: FONT, fontWeight: 800, fontSize: text.length > 30 ? 60 : text.length > 20 ? 70 : 84, lineHeight: 1.25, color: "#ffd34a", ...STROKE(14), transform: `translateY(${(1 - u) * -30}px)`, display: "inline-block" }}>{text}</span>
     </div>
   );
 };
