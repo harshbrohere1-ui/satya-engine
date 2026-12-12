@@ -417,3 +417,14 @@ export const Chai: React.FC<{ p: V3; s?: number }> = ({ p, s = 1 }) => (
     <M g={cylG(0.029, 0.025, 0.06, 14)} c="#b0703a" p={[0, 0.038, 0]} />
   </group>
 );
+
+/** a red LPG cylinder */
+export const GasCyl: React.FC<{ p: V3; s?: number }> = ({ p, s = 1 }) => (
+  <group position={p} scale={s}>
+    <M g={cylG(0.15, 0.15, 0.5, 20)} c="#c8302a" tex="metal" p={[0, 0.3, 0]} />
+    <M g={sphG(0.15, 16)} c="#c8302a" tex="metal" p={[0, 0.55, 0]} s={[1, 0.45, 1]} />
+    <M g={cylG(0.13, 0.15, 0.06, 18)} c="#8a2a22" tex="metal" p={[0, 0.03, 0]} />
+    <M g={torG(0.06, 0.012)} c="#3a3a48" tex="metal" p={[0, 0.66, 0]} r={[PI / 2, 0, 0]} />
+    <Label text="LPG" p={[0, 0.32, 0.152]} w={0.16} h={0.08} fg="#ffffff" bg="none" font={0.6} />
+  </group>
+);
