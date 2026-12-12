@@ -353,3 +353,21 @@ export const Crate: React.FC<{ p: V3; s?: number; yaw?: number }> = ({ p, s = 0.
     <M g={boxG(s + 0.02, 0.06, s + 0.02)} c="#8a5a32" p={[0, s * 0.82, 0]} />
   </group>
 );
+
+/** three budget boxes on a table top (50 / 30 / 20): notes stacked inside, a label on each front; `hot` lifts one */
+export const Bins: React.FC<{ p: V3; hot?: number; fill?: [number, number, number]; labels?: [string, string, string] }> = ({ p, hot = -1, fill = [0.5, 0.3, 0.2], labels = ["50% ज़रूरतें", "30% इच्छाएँ", "20% बचत"] }) => (
+  <group position={p}>
+    {[0, 1, 2].map((i) => {
+      const x = (i - 1) * 0.34;
+      const lift = hot === i ? 0.04 : 0;
+      const col = ["#3d5fbf", "#e8a030", "#1a8a3a"][i];
+      return (
+        <group key={i} position={[x, lift, 0]}>
+          <M g={boxG(0.3, 0.2, 0.26)} c={col} tex="paper" p={[0, 0.1, 0]} />
+          <M g={boxG(0.26, Math.max(0.01, 0.17 * fill[i]), 0.22)} c="#b9a3bd" tex="fabric" p={[0, 0.03 + 0.085 * fill[i], 0]} />
+          <Label text={labels[i]} p={[0, 0.1, 0.131]} w={0.28} h={0.08} fg="#ffffff" bg="none" font={0.6} />
+        </group>
+      );
+    })}
+  </group>
+);
