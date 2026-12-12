@@ -1,7 +1,7 @@
 // satya.lessons sets and props: chawl room, hospital ward / billing counter / corridor, cyber cell office.
 // Real scale (meters), painted textures, walls never share a face, every set dressed in depth.
 import React from "react";
-import { boxG, coreMat, cylG, Label, M, sphG, torG } from "../inkbeat/core/kit";
+import { boxG, coneG, coreMat, cylG, Label, M, sphG, torG } from "../inkbeat/core/kit";
 import type { V3 } from "../inkbeat/types";
 import { screenMat, specMat } from "./screens";
 import type { ScreenKind, ScreenSpec } from "./screens";
@@ -426,5 +426,25 @@ export const GasCyl: React.FC<{ p: V3; s?: number }> = ({ p, s = 1 }) => (
     <M g={cylG(0.13, 0.15, 0.06, 18)} c="#8a2a22" tex="metal" p={[0, 0.03, 0]} />
     <M g={torG(0.06, 0.012)} c="#3a3a48" tex="metal" p={[0, 0.66, 0]} r={[PI / 2, 0, 0]} />
     <Label text="LPG" p={[0, 0.32, 0.152]} w={0.16} h={0.08} fg="#ffffff" bg="none" font={0.6} />
+  </group>
+);
+
+/** an empty plot at the end of a hill road: dirt, a wire fence, a "plot for sale" board, pines behind */
+export const EmptyPlot: React.FC = () => (
+  <group>
+    <M g={boxG(40, 0.2, 40)} c="#7a6a58" tex="stone" ts={1.5} p={[0, -0.1, 0]} cast={false} />
+    {[-2, -1, 0, 1, 2].map((i) => <M key={i} g={cylG(0.04, 0.05, 1.1, 8)} c="#6a4a32" tex="wood" p={[i * 1.1, 0.55, -2.4]} />)}
+    {[0.45, 0.85].map((y) => <M key={y} g={boxG(4.6, 0.012, 0.012)} c="#9a9aa8" tex="metal" p={[0, y, -2.4]} cast={false} />)}
+    <group position={[1.3, 0, -2.0]}>
+      <M g={cylG(0.04, 0.04, 1.6, 8)} c="#5a4a3a" tex="wood" p={[0, 0.8, 0]} />
+      <Label text="प्लॉट बिक्री के लिए" p={[0, 1.55, 0.03]} w={0.9} h={0.32} fg="#ffffff" bg="#8a2a2a" font={0.55} />
+    </group>
+    {[-3.2, -1.6, 0.4, 2.4, 3.6].map((x, i) => (
+      <group key={x} position={[x, 0, -5 - (i % 2) * 1.2]}>
+        <M g={cylG(0.08, 0.1, 0.8, 8)} c="#4a3426" tex="wood" p={[0, 0.4, 0]} />
+        <M g={coneG(0.7, 1.8, 10)} c="#2e5a3e" p={[0, 1.6, 0]} />
+      </group>
+    ))}
+    {[-0.6, 0.3].map((x) => <M key={x} g={sphG(0.3, 10)} c="#8a7a68" tex="stone" p={[x, 0.08, -1.2]} s={[1, 0.4, 0.8]} />)}
   </group>
 );
