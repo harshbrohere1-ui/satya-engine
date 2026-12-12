@@ -5,7 +5,6 @@ import type { ScreenSpec } from "./screens";
 import { CallDen, ChawlRoom, Counter, CyberCell } from "./sets";
 import { charShot, passed, phoneShot, yadavShot } from "./shots";
 
-const PI_ = Math.PI;
 const room = () => <ChawlRoom lamp={1} />;
 const den = () => <CallDen />;
 const cell = (c: ShotCtx) => <CyberCell t={c.t} />;
@@ -21,7 +20,7 @@ export const EP19: Plan = {
     charShot({ at: "अब", mood: "night", set: den, spec: SCAMMER, phone: true, face: { eyes: "squint", mouth: "smirk", brows: "angry" }, beats: [["अब", "ORBIT_L", { deg: 16 }], ["ठग", "PUNCH", { frac: 0.1 }]], tag: "अंकल का नंबर → ठग के सिम पर" }),
     phoneShot({ at: "बैंक", mood: "night", set: den, screen: otps, beats: [["बैंक", "PUSH", { frac: 0.12 }], ["सारे#2", "PUNCH", { frac: 0.08 }], ["उसके", "PUNCH", { frac: 0.08 }]], yaw: -0.15 }),
     charShot({ at: "अंकल#4", mood: "lamp", set: () => <ChawlRoom lamp={0.6} />, spec: SURESH, phone: true, face: { eyes: "half", mouth: "frown", brows: "raised" }, side: -20, beats: [["अंकल#4", "PUSH", { frac: 0.12 }], ["कल", "ORBIT_R", { deg: 12 }]], tag: "\"नेटवर्क ख़राब होगा…\"" }),
-    charShot({ at: "अगले", mood: "day", set: () => <Counter bill={false} sign="BANK · बैंक" />, spec: SURESH, yaw: PI_, face: { eyes: "wide", mouth: "o", brows: "worried" }, pose: { armL: [60, 90], armLFwd: 40, armR: [60, 90], armRFwd: 40 }, side: 160, beats: [["अगले", "PUSH", { frac: 0.12 }], ["देर", "SHAKE"]], tag: "बहुत देर हो चुकी थी" }),
+    charShot({ at: "अगले", mood: "day", set: () => <Counter bill={false} sign="BANK · बैंक" />, spec: SURESH, p: [0.15, 0, 0.9], yaw: 0.25, face: { eyes: "wide", mouth: "o", brows: "worried" }, pose: { armL: [60, 90], armLFwd: 40, armR: [60, 90], armRFwd: 40 }, beats: [["अगले", "PUSH", { frac: 0.12 }], ["देर", "SHAKE"]], tag: "बहुत देर हो चुकी थी" }),
     yadavShot({ at: "याद", guest: SURESH, tag: "सिम के लिए मैसेज फ़ॉरवर्ड = कभी नहीं", beats: [["याद", "PUSH", { frac: 0.14, dur: 0.8 }], ["फ़ॉरवर्ड#3", "PUNCH", { frac: 0.08 }]] }),
     phoneShot({ at: "फ़ोन#2", mood: "day", set: cell, screen: { theme: "green", head: "अचानक नेटवर्क ग़ायब?", lines: [["तुरंत कॉल करो:", 44], ["1. मोबाइल कंपनी", 42, "#6ae08a"], ["2. अपना बैंक", 42, "#6ae08a"]] }, beats: [["फ़ोन#2", "PUSH", { frac: 0.12 }], ["तुरंत", "PUNCH", { frac: 0.1 }]], p: [0.1, 1.3, 0.2] }),
   ],

@@ -373,7 +373,7 @@ export const Bins: React.FC<{ p: V3; hot?: number; fill?: [number, number, numbe
 );
 
 /** a chawl gallery outside a flat: blue wall, a wooden door at x=0 on z=-1.5, rail at the front; `locked` hangs a big padlock */
-export const DoorGallery: React.FC<{ locked?: boolean; open?: number; lamp?: number }> = ({ locked = true, open = 0, lamp = 0.6 }) => (
+export const DoorGallery: React.FC<{ locked?: boolean; open?: number; lamp?: number; label?: string }> = ({ locked = true, open = 0, lamp = 0.6, label = "अंकल · कमेटी" }) => (
   <group>
     <Room w={8} d={4} wall="#6a8ab8" wall2="#5a7aa8" floor="#9a8a7a" />
     <group position={[0, 0, -1.48]}>
@@ -387,7 +387,7 @@ export const DoorGallery: React.FC<{ locked?: boolean; open?: number; lamp?: num
           <M g={boxG(0.13, 0.11, 0.05)} c="#c89a2a" tex="metal" p={[0, -0.01, 0]} />
         </group>
       ) : null}
-      <Label text="अंकल · कमेटी" p={[0, 2.35, 0.05]} w={0.9} h={0.2} fg="#ffffff" bg="#8a2a2a" font={0.6} />
+      <Label text={label} p={[0, 2.35, 0.05]} w={0.9} h={0.2} fg="#ffffff" bg="#8a2a2a" font={0.6} />
     </group>
     {[-2.4, 2.4].map((x) => <M key={x} g={boxG(0.9, 1.3, 0.04)} c="#3a4a6a" tex="wood" p={[x, 1.5, -1.95]} />)}
     <M g={boxG(0.8, 0.04, 0.3)} c="#c8452e" tex="fabric" p={[-1.6, 1.9, -1.8]} />
