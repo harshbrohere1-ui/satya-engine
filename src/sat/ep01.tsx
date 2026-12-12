@@ -97,7 +97,7 @@ export const EP01: Plan = {
       scene: (c) => (
         <>
           <ChawlRoom lamp={0.2} />
-          <WithPhone spec={RAVI} p={RAVI_ROOM} yaw={0.1} t={c.t} face={{ eyes: "wide", mouth: "o", brows: "worried", sweat: true }} glow={4} up={0.55} />
+          <WithPhone spec={RAVI} p={RAVI_ROOM} yaw={0.1} t={c.t} face={{ eyes: "wide", mouth: "o", brows: "worried", sweat: true }} glow={1.6} up={0.55} />
         </>
       ),
     },
@@ -135,12 +135,6 @@ export const EP01: Plan = {
           <group position={MAA_FEET} rotation={[-PI / 2 + 0.5, 0, 0]}>
             <Character3D {...MAA} position={[0, 0, 0]} yaw={0} t={c.t} face={{ eyes: "half", mouth: "flat", brows: "worried" }} pose={{ armL: [8, 20], armR: [8, 20] }} />
           </group>
-          <group position={MAA_FEET} rotation={[-PI / 2 + 0.5, 0, 0]}>
-            <mesh position={[0, 0.42, 0.1]}>
-              <boxGeometry args={[0.7, 0.95, 0.22]} />
-              <meshToonMaterial color="#7ab0c8" />
-            </mesh>
-          </group>
           <Character3D {...RAVI} position={[-0.8, 0, -0.5]} yaw={PI / 2 + 0.3} t={c.t} face={{ eyes: "open", mouth: "frown", brows: "worried", look: -0.3 }} pose={{ armL: [10, 30], armR: [12, 40], headNod: 12, lean: 4 }} faceCamera={c.cam.pos} faceCameraAmount={0.2} />
         </>
       ),
@@ -149,8 +143,8 @@ export const EP01: Plan = {
     {
       at: "तुरंत",
       mood: "cold",
-      cam: aim([-0.35, 1.32, -0.3], [0.15, 1.35, 0.8], 46, 0.42),
-      beats: [["तुरंत", "DOLLY_R", { side: 0.35, dur: 1.0 }], ["चाहिए", "PUSH", { frac: 0.15 }]],
+      cam: aim([-0.12, 1.34, -0.5], [0.15, 1.35, 0.8], 44, 0.42),
+      beats: [["तुरंत", "DOLLY_R", { side: 0.25, dur: 1.0 }], ["चाहिए", "PUSH", { frac: 0.15 }]],
       focus: raviHead([0.15, 0, 0.8]),
       blur: 1.8,
       lightAt: raviHead([0.15, 0, 0.8]),
@@ -192,7 +186,7 @@ export const EP01: Plan = {
       scene: (c) => (
         <>
           <Corridor />
-          <WithPhone spec={RAVI} p={[0.2, 0, -0.6]} yaw={0.3} t={c.t} face={{ eyes: "open", mouth: "smile", brows: "raised" }} glow={4} />
+          <WithPhone spec={RAVI} p={[0.2, 0, -0.6]} yaw={0.3} t={c.t} face={{ eyes: "open", mouth: "smile", brows: "raised" }} glow={1.6} />
         </>
       ),
     },
@@ -226,7 +220,7 @@ export const EP01: Plan = {
       scene: (c) => (
         <>
           <Corridor />
-          <WithPhone spec={RAVI} p={[0.2, 0, -0.6]} yaw={-0.2} t={c.t} face={{ eyes: "squint", mouth: "frown", brows: "angry" }} glow={4} />
+          <WithPhone spec={RAVI} p={[0.2, 0, -0.6]} yaw={-0.2} t={c.t} face={{ eyes: "squint", mouth: "frown", brows: "angry" }} glow={1.6} />
         </>
       ),
     },

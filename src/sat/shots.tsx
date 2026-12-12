@@ -21,7 +21,7 @@ export const passed = (c: ShotCtx, a: string[]) => a.filter((x) => c.t >= c.at(x
 export const headAt = (sp: CharacterSpec, p: V3) => headOf(p, sp.height, sp.build);
 
 /** a character holding a phone in front of the chest, with the screen glow on the face */
-export const WithPhone: React.FC<{ spec: CharacterSpec; p: V3; yaw: number; t: number; face: Face; glow?: number; glowColor?: string }> = ({ spec, p, yaw, t, face, glow = 3, glowColor = "#9ab8ff" }) => {
+export const WithPhone: React.FC<{ spec: CharacterSpec; p: V3; yaw: number; t: number; face: Face; glow?: number; glowColor?: string }> = ({ spec, p, yaw, t, face, glow = 1.4, glowColor = "#9ab8ff" }) => {
   const h = holdInFront({ position: p, yaw, height: spec.height, side: "R", forward: 0.22, up: 0.5, out: 0.05, build: spec.build });
   return (
     <>
@@ -51,8 +51,8 @@ const otsShot = (o: { at: string; set: (c: ShotCtx) => React.ReactNode; screen: 
   const head = headAt(hd.spec, p);
   const f: V3 = [Math.sin(yaw), 0, Math.cos(yaw)];
   const r: V3 = [Math.cos(yaw), 0, -Math.sin(yaw)];
-  // beside the head, at cheek height: the shoulder edges the frame, the head never fills it (the old spot sat inside the head once the camera moved)
-  const from: V3 = [head[0] - f[0] * 0.12 + r[0] * 0.42 * k, head[1] - 0.06, head[2] - f[2] * 0.12 + r[2] * 0.42 * k];
+  // above the shoulder, looking down at the phone: the arm stays below the line of sight, the head beside the lens (behind it filled the frame once the camera moved; at cheek height the arm hid the phone)
+  const from: V3 = [head[0] - f[0] * 0.14 + r[0] * 0.3 * k, head[1] + 0.12, head[2] - f[2] * 0.14 + r[2] * 0.3 * k];
   return {
     at: o.at,
     mood: o.mood ?? "lamp",
@@ -152,7 +152,7 @@ export const charShot = (o: {
         <>
           {o.set(c)}
           {o.phone ? (
-            <WithPhone spec={o.spec} p={p} yaw={yaw} t={c.t} face={face} glow={o.glow ?? 3} glowColor={o.glowColor} />
+            <WithPhone spec={o.spec} p={p} yaw={yaw} t={c.t} face={face} glow={o.glow ?? 1.4} glowColor={o.glowColor} />
           ) : o.call ? (
             <OnCall spec={o.spec} p={p} yaw={yaw} t={c.t} face={face} shake />
           ) : (
@@ -170,7 +170,7 @@ const yh = headAt(YADAV, YP);
 /** Inspector Yadav at his desk, talking (the lesson) */
 const hash = (s: string) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
 /** three setups so the lesson never looks the same twice in a row: low 3/4, over the guest's shoulder, high wide */
-const YCAMS = [aim([-0.6, 1.45, 1.5], yh, 46, 0.38), aim([0.95, 1.55, 0.9], yh, 40, 0.38), aim([-1.3, 1.1, 1.0], yh, 44, 0.34)];
+const YCAMS = [aim([-0.6, 1.45, 1.5], yh, 46, 0.38), aim([1.4, 1.62, 1.4], yh, 34, 0.38), aim([-1.3, 1.1, 1.0], yh, 44, 0.34)];
 export const yadavShot = (o: { at: string; beats?: Beats; tag?: string; guest?: CharacterSpec; close?: boolean; notes?: [string, string][]; v?: number }): ShotDef => ({
   at: o.at,
   mood: "day",

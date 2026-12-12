@@ -247,7 +247,7 @@ export const Episode: React.FC<EpisodeProps> = ({ id, words, hook, n, muted }) =
       <AbsoluteFill style={{ transform: `scale(${punch})` }}>
         <View mood={m} cam={cam} t={t} focus={focus} blur={s.blur ?? 1.4} sky={s.sky ?? false} exposure={s.exposure ?? 0}>
           {s.scene(ctx)}
-          {s.lightAt ? <CastLight at={s.lightAt} cam={cam.pos} mood={m} /> : null}
+          {s.lightAt ? <CastLight at={s.lightAt} cam={cam.pos} mood={m} k={0.6} /> : null}
         </View>
       </AbsoluteFill>
       <AbsoluteFill style={{ background: k === 0 ? "#000" : "#fff", opacity: flash }} />
