@@ -408,3 +408,12 @@ export const Ledger: React.FC<{ p: V3; yaw?: number }> = ({ p, yaw = 0 }) => (
     <Label text="हिसाब" p={[-0.1, 0.064, 0]} w={0.16} h={0.06} fg="#2a2a2a" bg="none" font={0.6} r={[-PI / 2, 0, 0]} />
   </group>
 );
+
+/** a small glass of cutting chai on a saucer */
+export const Chai: React.FC<{ p: V3; s?: number }> = ({ p, s = 1 }) => (
+  <group position={p} scale={s}>
+    <M g={cylG(0.06, 0.06, 0.008, 18)} c="#efe6d2" tex="paper" p={[0, 0.004, 0]} />
+    <M g={cylG(0.032, 0.026, 0.08, 14)} c="#c8e0f0" op={0.7} p={[0, 0.048, 0]} />
+    <M g={cylG(0.029, 0.025, 0.06, 14)} c="#b0703a" p={[0, 0.038, 0]} />
+  </group>
+);
