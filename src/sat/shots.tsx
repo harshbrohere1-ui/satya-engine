@@ -50,11 +50,12 @@ const otsShot = (o: { at: string; set: (c: ShotCtx) => React.ReactNode; screen: 
   // hand insert: the phone in the hand fills the upper frame (readable, above the captions), the body soft behind it,
   // the head kept fully out of frame. (Over-the-shoulder clipped the head; framing face + phone made the phone tiny.)
   const h = holdInFront({ position: p, yaw, height: hd.spec.height, side: "R", forward: 0.3, up: 0.5, out: -0.1, build: hd.spec.build });
-  const ph: V3 = [h.hand[0], h.hand[1] + 0.06, h.hand[2]];
   const f: V3 = [Math.sin(yaw), 0, Math.cos(yaw)];
   const r: V3 = [Math.cos(yaw), 0, -Math.sin(yaw)];
-  const from: V3 = [ph[0] + f[0] * 0.46 + r[0] * 0.08 * k, ph[1] - 0.01, ph[2] + f[2] * 0.46 + r[2] * 0.08 * k];
-  const look: V3 = [ph[0], ph[1] - 0.045, ph[2]];
+  // the phone sits in front of the fist, the hand gripping its lower edge (not covering the screen)
+  const ph: V3 = [h.hand[0] + f[0] * 0.05, h.hand[1] + 0.1, h.hand[2] + f[2] * 0.05];
+  const from: V3 = [ph[0] + f[0] * 0.6 + r[0] * 0.08 * k, ph[1] - 0.02, ph[2] + f[2] * 0.6 + r[2] * 0.08 * k];
+  const look: V3 = [ph[0], ph[1] - 0.005, ph[2]];
   return {
     at: o.at,
     mood: o.mood ?? "lamp",
