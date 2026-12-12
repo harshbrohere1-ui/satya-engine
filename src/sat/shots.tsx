@@ -47,20 +47,22 @@ const otsShot = (o: { at: string; set: (c: ShotCtx) => React.ReactNode; screen: 
   const p = hd.p ?? [0, 0, 0.2];
   const yaw = hd.yaw ?? 0;
   const k = hd.side ?? 1;
-  const h = holdInFront({ position: p, yaw, height: hd.spec.height, side: "R", forward: 0.3, up: 0.5, out: 0.06, build: hd.spec.build });
+  const h = holdInFront({ position: p, yaw, height: hd.spec.height, side: "R", forward: 0.3, up: 0.64, out: 0.06, build: hd.spec.build });
   const ph: V3 = [h.hand[0], h.hand[1] + 0.06, h.hand[2]];
   const f: V3 = [Math.sin(yaw), 0, Math.cos(yaw)];
   const r: V3 = [Math.cos(yaw), 0, -Math.sin(yaw)];
-  const from: V3 = [ph[0] + f[0] * 0.62 + r[0] * 0.16 * k, ph[1] + 0.1, ph[2] + f[2] * 0.62 + r[2] * 0.16 * k];
-  const look: V3 = [ph[0], ph[1] + 0.12, ph[2]];
+  const head = headAt(hd.spec, p);
+  // frame the phone and the face together: aim between them, far enough back that both fit (faces never cropped)
+  const look: V3 = [(ph[0] + head[0]) / 2, ph[1] * 0.55 + head[1] * 0.45, (ph[2] + head[2]) / 2];
+  const from: V3 = [look[0] + f[0] * 0.95 + r[0] * 0.2 * k, look[1] + 0.03, look[2] + f[2] * 0.95 + r[2] * 0.2 * k];
   return {
     at: o.at,
     mood: o.mood ?? "lamp",
     cam: { pos: from, look, fov: 40, roll: 0 },
     beats: o.beats ?? [[o.at, "PUSH", { frac: 0.12 }]],
-    focus: ph,
-    blur: 2.2,
-    minView: 0.34,
+    focus: look,
+    blur: 1.4,
+    minView: 0.6,
     tag: o.tag,
     notes: o.notes,
     scene: (c) => {
