@@ -42,7 +42,7 @@ export type Holder = { spec: CharacterSpec; p?: V3; yaw?: number; face?: Face | 
 const screenNode = (sc: Screen, st: number, p: V3, r: V3) => (typeof sc === "string" ? <Phone3D p={p} r={r} screen={sc} state={st} light={1.0} /> : <Phone3D p={p} r={r} spec={sc} light={1.0} />);
 /** the holder shows the phone to the viewer: phone big and sharp in the hand, the face soft above it.
  * (true over-the-shoulder kept putting the lens inside the head or behind the arm once the camera moved) */
-const otsShot = (o: { at: string; set: (c: ShotCtx) => React.ReactNode; screen: Screen | ((c: ShotCtx) => Screen); state?: number | ((c: ShotCtx) => number); mood?: string; beats?: Beats; tag?: string; notes?: [string, string][]; holder: Holder }): ShotDef => {
+const otsShot = (o: { at: string; set: (c: ShotCtx) => React.ReactNode; screen: Screen | ((c: ShotCtx) => Screen); state?: number | ((c: ShotCtx) => number); mood?: string; beats?: Beats; tag?: string; notes?: [string, string][]; holder: Holder; sky?: boolean }): ShotDef => {
   const hd = o.holder;
   const p = hd.p ?? [0, 0, 0.2];
   const yaw = hd.yaw ?? 0;
@@ -60,6 +60,7 @@ const otsShot = (o: { at: string; set: (c: ShotCtx) => React.ReactNode; screen: 
   return {
     at: o.at,
     mood: o.mood ?? "lamp",
+    sky: o.sky,
     cam: { pos: from, look, fov: 34, roll: 0 },
     beats: o.beats ?? [[o.at, "PUSH", { frac: 0.08 }]],
     focus: ph,
@@ -82,13 +83,14 @@ const otsShot = (o: { at: string; set: (c: ShotCtx) => React.ReactNode; screen: 
     },
   };
 };
-export const phoneShot = (o: { at: string; set: (c: ShotCtx) => React.ReactNode; screen: Screen | ((c: ShotCtx) => Screen); state?: number | ((c: ShotCtx) => number); mood?: string; beats?: Beats; tag?: string; notes?: [string, string][]; yaw?: number; p?: V3; holder?: Holder }): ShotDef => {
+export const phoneShot = (o: { at: string; set: (c: ShotCtx) => React.ReactNode; screen: Screen | ((c: ShotCtx) => Screen); state?: number | ((c: ShotCtx) => number); mood?: string; beats?: Beats; tag?: string; notes?: [string, string][]; yaw?: number; p?: V3; holder?: Holder; sky?: boolean }): ShotDef => {
   if (o.holder) return otsShot({ ...o, holder: o.holder });
   const p = o.p ?? IP;
   const yaw = o.yaw ?? 0;
   return {
     at: o.at,
     mood: o.mood ?? "lamp",
+    sky: o.sky,
     cam: aim([p[0] + Math.sin(yaw) * 0.3 + 0.03, p[1] + 0.05, p[2] + Math.cos(yaw) * 0.3], p, 38, 0.47),
     beats: o.beats ?? [[o.at, "PUSH", { frac: 0.12 }]],
     focus: p,

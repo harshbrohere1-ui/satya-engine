@@ -195,3 +195,18 @@ export const SCAMMER = {
     seed: 81,
   },
 } satisfies CharacterSpec;
+
+export const DADAJI = {
+  height: 1.62,
+  build: ELDER_BUILD,
+  look: {
+    skin: SKIN.tan,
+    outfit: "sweater",
+    colors: { top: "#8a6a4a", inner: "#f4f0e6", bottom: "#f4f0e6", shoes: "#3a2a22", accent: "#d6a137" },
+    hair: "sides",
+    hairColor: HAIR.snow,
+    mustache: true,
+    face: { nose: "button", blush: 0.18, lines: true, brow: 1.2, eyeColor: "#2a1d1a" },
+    seed: 171,
+  },
+} satisfies CharacterSpec;
