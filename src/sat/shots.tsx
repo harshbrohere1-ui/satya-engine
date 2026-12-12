@@ -54,8 +54,9 @@ const otsShot = (o: { at: string; set: (c: ShotCtx) => React.ReactNode; screen: 
   const r: V3 = [Math.cos(yaw), 0, -Math.sin(yaw)];
   // the phone sits in front of the fist, the hand gripping its lower edge (not covering the screen)
   const ph: V3 = [h.hand[0] + f[0] * 0.05, h.hand[1] + 0.1, h.hand[2] + f[2] * 0.05];
-  const from: V3 = [ph[0] + f[0] * 0.6 + r[0] * 0.08 * k, ph[1] - 0.02, ph[2] + f[2] * 0.6 + r[2] * 0.08 * k];
-  const look: V3 = [ph[0], ph[1] - 0.005, ph[2]];
+  // lens a little above the phone looking down at it: the chin stays above the frame edge
+  const from: V3 = [ph[0] + f[0] * 0.6 + r[0] * 0.04 * k, ph[1] + 0.08, ph[2] + f[2] * 0.6 + r[2] * 0.04 * k];
+  const look: V3 = [ph[0], ph[1] - 0.025, ph[2]];
   return {
     at: o.at,
     mood: o.mood ?? "lamp",
