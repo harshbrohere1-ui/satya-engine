@@ -38,7 +38,7 @@ export const OnCall: React.FC<{ spec: CharacterSpec; p: V3; yaw: number; t: numb
 const IP: V3 = [0.2, 1.25, 0.6];
 type Screen = ScreenKind | ScreenSpec;
 /** a phone insert: the phone held up in a set, the lens close on the screen, the set soft behind */
-export type Holder = { spec: CharacterSpec; p?: V3; yaw?: number; face?: Face; side?: 1 | -1 };
+export type Holder = { spec: CharacterSpec; p?: V3; yaw?: number; face?: Face | ((c: ShotCtx) => Face); side?: 1 | -1 };
 const screenNode = (sc: Screen, st: number, p: V3, r: V3) => (typeof sc === "string" ? <Phone3D p={p} r={r} screen={sc} state={st} light={1.0} /> : <Phone3D p={p} r={r} spec={sc} light={1.0} />);
 /** over-the-shoulder: the holder's head and shoulder soft in the foreground, the phone sharp in the hand */
 const otsShot = (o: { at: string; set: (c: ShotCtx) => React.ReactNode; screen: Screen | ((c: ShotCtx) => Screen); state?: number | ((c: ShotCtx) => number); mood?: string; beats?: Beats; tag?: string; notes?: [string, string][]; holder: Holder }): ShotDef => {
@@ -69,7 +69,7 @@ const otsShot = (o: { at: string; set: (c: ShotCtx) => React.ReactNode; screen: 
       return (
         <>
           {o.set(c)}
-          <Character3D {...hd.spec} position={p} yaw={yaw} t={c.t} face={hd.face ?? { eyes: "open", mouth: "flat", brows: "raised" }} pose={{ ...h.pose, headNod: 14 }} />
+          <Character3D {...hd.spec} position={p} yaw={yaw} t={c.t} face={(typeof hd.face === "function" ? hd.face(c) : hd.face) ?? { eyes: "open", mouth: "flat", brows: "raised" }} pose={{ ...h.pose, headNod: 14 }} />
           <group position={ph} rotation={[0, yaw + PI, 0]}>
             {screenNode(sc, st, [0, 0, 0], [-0.55, 0, 0])}
           </group>
