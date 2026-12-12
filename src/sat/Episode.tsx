@@ -255,7 +255,7 @@ export const Episode: React.FC<EpisodeProps> = ({ id, words, hook, n, muted }) =
       {notes.map((x, i) => (
         <Note key={i} text={x.txt} age={t - x.a} idx={i} />
       ))}
-      {s.tag && notes.length === 0 ? <Tag text={s.tag} age={age} /> : null}
+      {s.tag && notes.length === 0 && t > 3.1 ? <Tag text={s.tag} age={Math.min(age, t - 3.1)} /> : null}
       <Hook text={hook} t={t} />
       <Captions words={words} t={t} accent={new Set(plan.accent)} />
       {/* progress bar: viewers see the end is near and stay */}
