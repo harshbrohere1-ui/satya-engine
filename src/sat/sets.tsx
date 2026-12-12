@@ -371,3 +371,40 @@ export const Bins: React.FC<{ p: V3; hot?: number; fill?: [number, number, numbe
     })}
   </group>
 );
+
+/** a chawl gallery outside a flat: blue wall, a wooden door at x=0 on z=-1.5, rail at the front; `locked` hangs a big padlock */
+export const DoorGallery: React.FC<{ locked?: boolean; open?: number; lamp?: number }> = ({ locked = true, open = 0, lamp = 0.6 }) => (
+  <group>
+    <Room w={8} d={4} wall="#6a8ab8" wall2="#5a7aa8" floor="#9a8a7a" />
+    <group position={[0, 0, -1.48]}>
+      <M g={boxG(1.15, 2.2, 0.08)} c="#5a3420" tex="wood" p={[0, 1.1, 0]} />
+      <M g={boxG(0.95, 2.0, 0.02)} c="#7a4a2a" tex="wood" p={[0, 1.05, 0.05 + open * 0]} />
+      {[0.55, 1.45].map((y) => <M key={y} g={boxG(0.8, 0.06, 0.02)} c="#6a3c22" tex="wood" p={[0, y, 0.07]} />)}
+      <M g={boxG(0.16, 0.04, 0.03)} c="#9a9aa8" tex="metal" p={[0.32, 1.05, 0.08]} />
+      {locked ? (
+        <group position={[0.32, 0.95, 0.12]}>
+          <M g={torG(0.045, 0.012, PI)} c="#c0c0cc" tex="metal" p={[0, 0.05, 0]} />
+          <M g={boxG(0.13, 0.11, 0.05)} c="#c89a2a" tex="metal" p={[0, -0.01, 0]} />
+        </group>
+      ) : null}
+      <Label text="अंकल · कमेटी" p={[0, 2.35, 0.05]} w={0.9} h={0.2} fg="#ffffff" bg="#8a2a2a" font={0.6} />
+    </group>
+    {[-2.4, 2.4].map((x) => <M key={x} g={boxG(0.9, 1.3, 0.04)} c="#3a4a6a" tex="wood" p={[x, 1.5, -1.95]} />)}
+    <M g={boxG(0.8, 0.04, 0.3)} c="#c8452e" tex="fabric" p={[-1.6, 1.9, -1.8]} />
+    <M g={cylG(0.18, 0.15, 0.4, 14)} c="#3a8a5a" tex="metal" p={[1.4, 0.2, -1.6]} />
+    <M g={sphG(0.3, 12)} c="#4a8a4a" p={[1.4, 0.65, -1.6]} />
+    <M g={boxG(8, 0.9, 0.05)} c="#4a4a58" tex="metal" p={[0, 0.45, 1.9]} cast={false} />
+    <mesh geometry={boxG(0.5, 0.05, 0.12)} material={coreMat("#ffe0a8", 0.8)} position={[-1.2, 2.86, -1.2]} />
+    <pointLight position={[-1.2, 2.6, -1.0]} color="#ffd8a0" intensity={4 * lamp} distance={6} decay={2} />
+  </group>
+);
+
+/** a thick ledger lying open */
+export const Ledger: React.FC<{ p: V3; yaw?: number }> = ({ p, yaw = 0 }) => (
+  <group position={p} rotation={[0, yaw, 0]}>
+    <M g={boxG(0.42, 0.05, 0.3)} c="#7a1a1a" tex="fabric" p={[0, 0.025, 0]} />
+    <M g={boxG(0.19, 0.012, 0.27)} c="#efe6d2" tex="paper" p={[-0.1, 0.056, 0]} r={[0, 0, 0.06]} />
+    <M g={boxG(0.19, 0.012, 0.27)} c="#efe6d2" tex="paper" p={[0.1, 0.056, 0]} r={[0, 0, -0.06]} />
+    <Label text="हिसाब" p={[-0.1, 0.064, 0]} w={0.16} h={0.06} fg="#2a2a2a" bg="none" font={0.6} r={[-PI / 2, 0, 0]} />
+  </group>
+);
