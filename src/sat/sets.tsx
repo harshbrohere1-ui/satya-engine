@@ -3,16 +3,16 @@
 import React from "react";
 import { boxG, coreMat, cylG, Label, M, sphG, torG } from "../inkbeat/core/kit";
 import type { V3 } from "../inkbeat/types";
-import { screenMat } from "./screens";
-import type { ScreenKind } from "./screens";
+import { screenMat, specMat } from "./screens";
+import type { ScreenKind, ScreenSpec } from "./screens";
 
 const PI = Math.PI;
 
 /** a phone: upright in local space (screen faces +z), 7.5 × 15.5 cm */
-export const Phone3D: React.FC<{ p: V3; r?: V3; s?: number; screen: ScreenKind; state?: number; glow?: number; light?: number; lightColor?: string }> = ({ p, r, s = 1, screen, state = 0, glow = 0.95, light = 0, lightColor = "#9ab8ff" }) => (
+export const Phone3D: React.FC<{ p: V3; r?: V3; s?: number; screen?: ScreenKind; spec?: ScreenSpec; state?: number; glow?: number; light?: number; lightColor?: string }> = ({ p, r, s = 1, screen = "home", spec, state = 0, glow = 0.95, light = 0, lightColor = "#9ab8ff" }) => (
   <group position={p} rotation={r} scale={s}>
     <M g={boxG(0.078, 0.158, 0.009)} c="#1a1c24" tex="metal" />
-    <mesh geometry={boxG(0.07, 0.146, 0.001)} material={screenMat(screen, state, glow)} position={[0, 0, 0.0051]} userData={{ outline: false }} />
+    <mesh geometry={boxG(0.07, 0.146, 0.001)} material={spec ? specMat(spec, glow) : screenMat(screen, state, glow)} position={[0, 0, 0.0051]} userData={{ outline: false }} />
     <mesh geometry={sphG(0.0032, 10)} material={coreMat("#0a0a10", 1)} position={[0, 0.07, 0.0056]} />
     {light > 0 ? <pointLight position={[0, 0, 0.12]} color={lightColor} intensity={light} distance={2.2} decay={2} /> : null}
   </group>

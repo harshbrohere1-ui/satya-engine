@@ -473,3 +473,72 @@ export const screenMat = (kind: ScreenKind, s = 0, glow = 0.95) => {
   }
   return m;
 };
+
+/** a data-driven phone screen: header, optional avatar, text lines, an alert box, a rotated stamp */
+export type ScreenSpec = {
+  theme?: "light" | "dark" | "red" | "green" | "chat";
+  head?: string;
+  avatar?: string;
+  lines?: [string, number, string?][];
+  box?: { text: string; sub?: string; color?: string };
+  stamp?: string;
+  foot?: string;
+};
+const THEMES = { light: ["#f2f4f8", "#1a1a22"], dark: ["#14223a", "#ffffff"], red: ["#2a1010", "#ffffff"], green: ["#14331f", "#ffffff"], chat: ["#e8ddd0", "#1a1a22"] } as const;
+const drawSpec = (g: CanvasRenderingContext2D, sp: ScreenSpec) => {
+  const [bg, fg] = THEMES[sp.theme ?? "light"];
+  g.fillStyle = bg;
+  g.fillRect(0, 0, W, H);
+  if (sp.theme === "chat") {
+    g.fillStyle = "#1a7a5a";
+    g.fillRect(0, 0, W, 170);
+  }
+  status(g, sp.theme !== "light");
+  if (sp.head) text(g, sp.head, W / 2, 120, 34, sp.theme === "chat" ? "#ffffff" : fg);
+  let y = 210;
+  if (sp.avatar) {
+    avatar(g, W / 2, y + 110, 110, sp.avatar);
+    y += 260;
+  }
+  for (const [s, px, col] of sp.lines ?? []) {
+    if (sp.theme === "chat") {
+      g.fillStyle = "#ffffff";
+      rr(g, 30, y - px * 0.5 - 14, W - 60, px + 28, 18);
+      g.fill();
+    }
+    text(g, s, W / 2, y, px, col ?? fg);
+    y += px * 1.5 + (sp.theme === "chat" ? 16 : 0);
+  }
+  if (sp.box) {
+    y += 20;
+    g.fillStyle = sp.box.color ?? "#e8262e";
+    rr(g, 40, y, W - 80, sp.box.sub ? 200 : 140, 26);
+    g.fill();
+    text(g, sp.box.text, W / 2, y + (sp.box.sub ? 70 : 70), 64, "#ffffff");
+    if (sp.box.sub) text(g, sp.box.sub, W / 2, y + 150, 38, "#ffffff");
+    y += sp.box.sub ? 230 : 170;
+  }
+  if (sp.foot) text(g, sp.foot, W / 2, Math.max(y + 40, 900), 36, sp.theme === "light" || sp.theme === "chat" ? "#3d5fbf" : "#9ae0ff", 700);
+  if (sp.stamp) {
+    g.save();
+    g.translate(W / 2, 560);
+    g.rotate(-0.22);
+    g.strokeStyle = "#e8262e";
+    g.lineWidth = 14;
+    rr(g, -230, -85, 460, 170, 20);
+    g.stroke();
+    text(g, sp.stamp, 0, 4, 90, "#e8262e", 800, "center", 420);
+    g.restore();
+  }
+};
+export const specMat = (sp: ScreenSpec, glow = 0.95) => {
+  const key = `spec|${JSON.stringify(sp)}|${glow}`;
+  let m = screenMats.get(key);
+  if (!m) {
+    if (screenMats.size > 60) screenMats.clear();
+    const tex = canvasTex(key, W, H, (g) => drawSpec(g, sp));
+    m = new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, color: new THREE.Color(glow, glow, glow) });
+    screenMats.set(key, m);
+  }
+  return m;
+};

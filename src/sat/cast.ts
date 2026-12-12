@@ -120,3 +120,18 @@ export const MUNNI = {
     seed: 111,
   },
 } satisfies CharacterSpec;
+
+export const REKHA = {
+  height: 1.58,
+  build: { torso: "pear", torsoWidth: 1.05, stoop: 4 },
+  look: {
+    skin: SKIN.light,
+    outfit: "apron",
+    colors: { top: "#8a3a8a", inner: "#e8a030", bottom: "#8a3a8a", shoes: "#5a3a2b", accent: "#e8a030" },
+    hair: "bun",
+    hairColor: "#3a3036",
+    glasses: "#8a6a3a",
+    face: { nose: "button", blush: 0.35, lines: true, eyeColor: "#2a1d1a" },
+    seed: 121,
+  },
+} satisfies CharacterSpec;
